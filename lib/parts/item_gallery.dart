@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Ink;
 
 import '../data/models.dart';
@@ -35,6 +38,20 @@ class _ItemGalleryState extends State<ItemGallery> {
       if (_pages.hasClients) {
         _pages.jumpToPage(_current);
       }
+    }
+  }
+
+  void _turnTo(int index) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(index);
+    } else {
+      unawaited(
+        _pages.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        ),
+      );
     }
   }
 
@@ -82,26 +99,33 @@ class _ItemGalleryState extends State<ItemGallery> {
                           color: ink.ink2,
                         ),
                       )
-                    : PageView.builder(
-                        controller: _pages,
-                        itemCount: photos.length,
-                        onPageChanged: (int index) =>
-                            setState(() => _current = index),
-                        itemBuilder: (BuildContext context, int index) {
-                          final label = widget.item.title.trim().isEmpty
-                              ? texts.photoCounter(index + 1, photos.length)
-                              : texts.itemPhotoLabel(
-                                  widget.item.title,
-                                  index + 1,
-                                  photos.length,
-                                );
-                          return ItemPhoto(
-                            shop: widget.shop,
-                            photo: photos[index],
-                            width: 1600,
-                            semanticLabel: label,
-                          );
-                        },
+                    : ScrollConfiguration(
+                        // A mouse may pull the photos too.
+                        behavior: ScrollConfiguration.of(context).copyWith(
+                          dragDevices: PointerDeviceKind.values.toSet(),
+                          scrollbars: false,
+                        ),
+                        child: PageView.builder(
+                          controller: _pages,
+                          itemCount: photos.length,
+                          onPageChanged: (int index) =>
+                              setState(() => _current = index),
+                          itemBuilder: (BuildContext context, int index) {
+                            final label = widget.item.title.trim().isEmpty
+                                ? texts.photoCounter(index + 1, photos.length)
+                                : texts.itemPhotoLabel(
+                                    widget.item.title,
+                                    index + 1,
+                                    photos.length,
+                                  );
+                            return ItemPhoto(
+                              shop: widget.shop,
+                              photo: photos[index],
+                              width: 1600,
+                              semanticLabel: label,
+                            );
+                          },
+                        ),
                       ),
               ),
             ),
@@ -114,6 +138,36 @@ class _ItemGalleryState extends State<ItemGallery> {
                   ),
                 ),
               ),
+            if (photos.length > 1) ...<Widget>[
+              PositionedDirectional(
+                start: 4,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _TurnButton(
+                    icon: Icons.chevron_left,
+                    label: texts.photoBefore,
+                    onTurn: shownIndex == 0
+                        ? null
+                        : () => _turnTo(shownIndex - 1),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                end: 4,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _TurnButton(
+                    icon: Icons.chevron_right,
+                    label: texts.photoNext,
+                    onTurn: shownIndex == photos.length - 1
+                        ? null
+                        : () => _turnTo(shownIndex + 1),
+                  ),
+                ),
+              ),
+            ],
             if (photos.isNotEmpty)
               PositionedDirectional(
                 start: 12,
@@ -153,6 +207,35 @@ class _ItemGalleryState extends State<ItemGallery> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Turns the photos for whoever has a mouse or a keyboard instead of a finger.
+class _TurnButton extends StatelessWidget {
+  const _TurnButton({
+    required this.icon,
+    required this.label,
+    required this.onTurn,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTurn;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Look.of(context).ink;
+    return IconButton(
+      onPressed: onTurn,
+      tooltip: label,
+      icon: Icon(icon),
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(48),
+        backgroundColor: ink.card,
+        foregroundColor: ink.ink,
+        disabledBackgroundColor: ink.card.withValues(alpha: 0.6),
+      ),
     );
   }
 }
