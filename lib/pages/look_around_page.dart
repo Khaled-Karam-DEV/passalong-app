@@ -126,13 +126,14 @@ class _LookAroundPageState extends State<LookAroundPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Row(
+                      // With large letters both do not fit into one line.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              texts.appTitle,
-                              style: theme.textTheme.labelMedium,
-                            ),
+                          Text(
+                            texts.appTitle,
+                            style: theme.textTheme.labelMedium,
                           ),
                           ?widget.top,
                         ],

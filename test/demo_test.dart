@@ -3,128 +3,17 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:market/market.dart' show Ledger, MemoryJournal;
-import 'package:passalong/app.dart';
-import 'package:passalong/data/choices.dart';
 import 'package:passalong/data/token_store.dart';
-import 'package:passalong/demo/demo.dart';
 import 'package:passalong/demo/demo_page.dart';
 import 'package:passalong/demo/file_journal.dart';
-import 'package:passalong/l10n/made/texts.dart';
-import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/pay_page.dart';
 import 'package:passalong/pages/start_page.dart';
 import 'package:passalong/pages/talk_page.dart';
 import 'package:passalong/parts/stamp.dart';
 import 'package:passalong/parts/tag.dart';
 import 'package:passalong/parts/top_choices.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'test_fixtures.dart';
-
-class _Visit {
-  _Visit(this.tester, this.demo, this.tokens, this.journal, this.texts);
-
-  final WidgetTester tester;
-  final Demo demo;
-  final MemoryTokenStore tokens;
-  final MemoryJournal journal;
-  final Texts texts;
-
-  Future<void> back() async {
-    // The tooltip is in the language of the app, so look for the button.
-    await tester.tap(find.byType(BackButton).last);
-    await tester.pumpAndSettle();
-  }
-
-  static Future<_Visit> begin(
-    WidgetTester tester, {
-    String language = 'en',
-    Size size = const Size(400, 900),
-    double letters = 1,
-    ThemeMode mode = ThemeMode.light,
-    MemoryJournal? journal,
-    MemoryTokenStore? tokens,
-  }) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    tester.view
-      ..physicalSize = size
-      ..devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = letters;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final kept = journal ?? MemoryJournal();
-    final store = tokens ?? MemoryTokenStore();
-    final demo = await Demo.open(
-      bundle: DiskFiles(),
-      journal: kept,
-      tokens: store,
-    );
-    final choices = await Choices.load();
-    await choices.setLocale(Locale(language));
-    await choices.setThemeMode(mode);
-    addTearDown(choices.dispose);
-    await tester.pumpWidget(
-      App(
-        key: UniqueKey(),
-        choices: choices,
-        api: demo.api,
-        tokenStore: demo.tokens,
-        cache: MemoryCache(),
-        photoPicker: FakePhotoPicker(),
-        demo: demo,
-      ),
-    );
-    await tester.pumpAndSettle();
-    return _Visit(tester, demo, store, kept, lookupTexts(Locale(language)));
-  }
-
-  /// Closes the app, so that no timer is left.
-  Future<void> end() async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> press(Finder finder) async {
-    await tester.ensureVisible(finder.first);
-    await tester.pumpAndSettle();
-    await tester.tap(finder.first);
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> say(String text) => press(find.text(text));
-
-  Future<void> be(String name) async {
-    await say(texts.demoOpen);
-    await press(find.textContaining(name));
-  }
-
-  Future<void> goOnAs(String name) =>
-      press(find.text(texts.demoGoOnAs('\u2068$name\u2069')));
-
-  /// Presses what stands further down on a small page, or further [up].
-  Future<void> scrollTo(Finder finder, {bool up = false}) async {
-    await tester.scrollUntilVisible(
-      finder,
-      up ? -100 : 100,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await press(finder);
-  }
-
-  Future<void> openThing(String title) async {
-    await tester.scrollUntilVisible(
-      find.textContaining(title),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await press(find.textContaining(title));
-  }
-}
+import 'visit.dart';
 
 class _FullPhone extends MemoryJournal {
   bool isFull = false;
@@ -135,44 +24,13 @@ class _FullPhone extends MemoryJournal {
       : await super.add(line);
 }
 
-const String thing = 'Round rattan mirror';
-
-/// Omar offers 30, Nadia takes it, Omar pays. Ends on the order, as Omar.
-Future<void> _buyTheMirror(_Visit visit) async {
-  final texts = visit.texts;
-  await visit.be('Omar');
-  await visit.openThing(thing);
-  await visit.say(texts.buySayPrice);
-  await visit.tester.enterText(find.byType(TextField).first, '30');
-  await visit.say(texts.buySendPrice);
-  expect(find.byType(TalkPage), findsOneWidget);
-  await visit.goOnAs('Nadia Selim');
-  await visit.say(texts.offerTake);
-  await visit.goOnAs('Omar Haddad');
-  await visit.say(texts.talkSeeOrder);
-  expect(find.byType(OrderPage), findsOneWidget);
-  await visit.press(find.textContaining(_firstWords(texts)));
-  await visit.say(texts.payFill);
-  await visit.press(find.widgetWithText(FilledButton, _payLabel(visit)));
-}
-
-String _payLabel(_Visit visit) {
-  final button = visit.tester
-      .widgetList<FilledButton>(find.byType(FilledButton))
-      .last;
-  return (button.child! as Text).data!;
-}
-
-/// The words of the pay button before the amount.
-String _firstWords(Texts texts) => texts.orderPay('#').split('#').first.trim();
-
 void main() {
   for (final language in const <String>['en', 'ar']) {
     testWidgets('a whole sale inside the app ($language)', (tester) async {
-      final visit = await _Visit.begin(tester, language: language);
+      final visit = await Visit.begin(tester, language: language);
       final texts = visit.texts;
       expect(find.text(texts.demoBar), findsOneWidget);
-      await _buyTheMirror(visit);
+      await buyTheMirror(visit);
 
       final held = visit.demo.market.ledger.balances;
       final hold = held.entries.where(
@@ -203,12 +61,12 @@ void main() {
     });
 
     testWidgets('who meets sends nothing ($language)', (tester) async {
-      final visit = await _Visit.begin(tester, language: language);
+      final visit = await Visit.begin(tester, language: language);
       final texts = visit.texts;
       await visit.be('Omar');
       await visit.openThing('Mustard armchair, 1960s');
       await visit.press(find.byType(FilledButton).first);
-      await visit.press(find.widgetWithText(FilledButton, _payLabel(visit)));
+      await visit.press(find.widgetWithText(FilledButton, payLabel(visit)));
       expect(
         find.text(texts.orderNowMeetBuying('Nadia Selim')),
         findsOneWidget,
@@ -237,7 +95,7 @@ void main() {
     ]) {
       testWidgets('"it is right" brings the new stamp in sight '
           '($language, ${size.width.round()} px)', (tester) async {
-        final visit = await _Visit.begin(
+        final visit = await Visit.begin(
           tester,
           language: language,
           size: size,
@@ -292,7 +150,7 @@ void main() {
     testWidgets('all of it fits 320 px with double letters ($language)', (
       tester,
     ) async {
-      final visit = await _Visit.begin(
+      final visit = await Visit.begin(
         tester,
         language: language,
         size: const Size(320, 640),
@@ -322,9 +180,9 @@ void main() {
   }
 
   testWidgets('a problem is decided, and the money goes back', (tester) async {
-    final visit = await _Visit.begin(tester);
+    final visit = await Visit.begin(tester);
     final texts = visit.texts;
-    await _buyTheMirror(visit);
+    await buyTheMirror(visit);
     await visit.goOnAs('Nadia Selim');
     await visit.say(texts.orderSent);
     await visit.goOnAs('Omar Haddad');
@@ -345,9 +203,9 @@ void main() {
   });
 
   testWidgets('five days without sending give the money back', (tester) async {
-    final visit = await _Visit.begin(tester);
+    final visit = await Visit.begin(tester);
     final texts = visit.texts;
-    await _buyTheMirror(visit);
+    await buyTheMirror(visit);
     for (var day = 0; day < 5; day++) {
       expect(find.text(texts.orderCancel), findsNothing);
       await visit.say(texts.demoDayLater);
@@ -360,7 +218,7 @@ void main() {
   for (final language in const <String>['en', 'ar']) {
     testWidgets('a phone that cannot save says so ($language)', (tester) async {
       final phone = _FullPhone();
-      final visit = await _Visit.begin(
+      final visit = await Visit.begin(
         tester,
         language: language,
         size: const Size(320, 640),
@@ -383,11 +241,11 @@ void main() {
   testWidgets('closed and opened again, everything is still there', (
     tester,
   ) async {
-    final first = await _Visit.begin(tester);
-    await _buyTheMirror(first);
+    final first = await Visit.begin(tester);
+    await buyTheMirror(first);
     await first.end();
     await first.demo.market.written;
-    final again = await _Visit.begin(
+    final again = await Visit.begin(
       tester,
       journal: first.journal,
       tokens: first.tokens,
@@ -404,9 +262,9 @@ void main() {
   testWidgets('begun again, nobody is signed in and the thing is back', (
     tester,
   ) async {
-    final visit = await _Visit.begin(tester);
+    final visit = await Visit.begin(tester);
     final texts = visit.texts;
-    await _buyTheMirror(visit);
+    await buyTheMirror(visit);
     await visit.back();
     await tester.pumpAndSettle();
     while (find.byType(StartPage).hitTestable().evaluate().isEmpty) {
@@ -433,7 +291,7 @@ void main() {
   });
 
   testWidgets('a demo that is new forgets the old session', (tester) async {
-    final visit = await _Visit.begin(
+    final visit = await Visit.begin(
       tester,
       tokens: MemoryTokenStore('of an earlier demo'),
     );
@@ -446,7 +304,7 @@ void main() {
   testWidgets('a wide window shows it as wide as a phone, in the middle', (
     tester,
   ) async {
-    final visit = await _Visit.begin(tester, size: const Size(1440, 900));
+    final visit = await Visit.begin(tester, size: const Size(1440, 900));
     final page = tester.getRect(find.byType(StartPage));
     expect(page.width, 560);
     expect(page.center.dx, 720);
@@ -458,7 +316,7 @@ void main() {
   testWidgets('no text on the screen has spread letters', (tester) async {
     // Material spreads small letters. That tears Arabic words apart.
     var read = 0;
-    final visit = await _Visit.begin(tester, language: 'ar');
+    final visit = await Visit.begin(tester, language: 'ar');
     void check() {
       final onStamps = tester
           .widgetList<RichText>(
@@ -499,7 +357,7 @@ void main() {
   });
 
   testWidgets('language and dark are on top of the first page', (tester) async {
-    final visit = await _Visit.begin(tester);
+    final visit = await Visit.begin(tester);
     final start = tester.element(find.byType(StartPage));
     expect(Theme.of(start).brightness, Brightness.light);
     final english = visit.texts;
@@ -519,7 +377,7 @@ void main() {
   });
 
   testWidgets('another address in the browser changes nothing', (tester) async {
-    final visit = await _Visit.begin(tester);
+    final visit = await Visit.begin(tester);
     await tester.binding.handlePushRoute('/somewhere/else');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -530,7 +388,7 @@ void main() {
   testWidgets('the demo pages can be used by everybody', (tester) async {
     final handle = tester.ensureSemantics();
     for (final mode in const <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
-      final visit = await _Visit.begin(
+      final visit = await Visit.begin(
         tester,
         size: const Size(412, 6000),
         mode: mode,
