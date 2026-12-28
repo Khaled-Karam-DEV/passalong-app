@@ -14,6 +14,7 @@ import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/start_page.dart';
 import 'package:passalong/pages/talk_page.dart';
+import 'package:passalong/parts/stamp.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_fixtures.dart';
@@ -334,6 +335,49 @@ void main() {
     await visit.say(visit.texts.demoOpen);
     expect(tester.getRect(find.byType(DemoPage)).width, 560);
     await visit.end();
+  });
+
+  testWidgets('no text on the screen has spread letters', (tester) async {
+    // Material spreads small letters. That tears Arabic words apart.
+    var read = 0;
+    final visit = await _Visit.begin(tester, language: 'ar');
+    void check() {
+      final onStamps = tester
+          .widgetList<RichText>(
+            find.descendant(
+              of: find.byType(OwnerStamp),
+              matching: find.byType(RichText),
+            ),
+          )
+          .toSet();
+      for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+        if (onStamps.contains(text)) {
+          continue;
+        }
+        text.text.visitChildren((InlineSpan span) {
+          final words = span is TextSpan ? span.text ?? '' : '';
+          if (words.isNotEmpty) {
+            read++;
+            expect(span.style?.letterSpacing ?? 0, 0, reason: words);
+          }
+          return true;
+        });
+      }
+    }
+
+    check();
+    await visit.say(visit.texts.demoOpen);
+    check();
+    await visit.press(find.textContaining('Omar'));
+    await visit.openThing(thing);
+    check();
+    await visit.say(visit.texts.buyAsk);
+    check();
+    expect(read, greaterThan(60));
+    await visit.end();
+    // A stamp may spread its letters, but only those that are not joined.
+    expect(spreadOf('SOLD', 1.4), 1.4);
+    expect(spreadOf('مباع', 1.4), 0);
   });
 
   testWidgets('another address in the browser changes nothing', (tester) async {

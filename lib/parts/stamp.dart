@@ -60,7 +60,7 @@ class OwnerStamp extends StatelessWidget {
                         fontFamily: 'Plex',
                         fontSize: Sizes.textXs,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
+                        letterSpacing: spreadOf(displayName, 0.6),
                         color: color,
                       ),
                     ),
@@ -165,7 +165,7 @@ class WordStamp extends StatelessWidget {
                 fontFamily: 'Plex',
                 fontSize: Sizes.textLg,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 1.4,
+                letterSpacing: spreadOf(text, 1.4),
                 color: stampColor,
               ),
             ),
@@ -175,6 +175,12 @@ class WordStamp extends StatelessWidget {
     );
   }
 }
+
+final RegExp _arabic = RegExp('[\u0600-\u06FF]');
+
+/// Letters on a stamp stand apart. Arabic letters are joined, so not those.
+double spreadOf(String text, double spread) =>
+    _arabic.hasMatch(text) ? 0 : spread;
 
 /// The newest stamp comes down after the tag has swung.
 class StampDown extends StatelessWidget {
