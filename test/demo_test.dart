@@ -444,13 +444,28 @@ void main() {
     for (final mode in const <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final visit = await _Visit.begin(
         tester,
-        size: const Size(412, 2400),
+        size: const Size(412, 6000),
         mode: mode,
       );
       Future<void> check() async {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        // The check reads pixels, and small thin letters are nearly all blurred
+        // edge: Linux and Windows blur them differently. Letters of twice the
+        // size show their color, and the limit stays the 4.5 of small text.
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        await tester.pumpAndSettle();
+        // Text outside of the window would be skipped without a word.
+        for (final state in tester.stateList<ScrollableState>(
+          find.byType(Scrollable).hitTestable(),
+        )) {
+          if (state.position.axis == Axis.vertical) {
+            expect(state.position.maxScrollExtent, 0, reason: 'window too low');
+          }
+        }
         await expectLater(tester, meetsGuideline(textContrastGuideline));
+        tester.platformDispatcher.textScaleFactorTestValue = 1;
+        await tester.pumpAndSettle();
       }
 
       await visit.say(visit.texts.demoOpen);
