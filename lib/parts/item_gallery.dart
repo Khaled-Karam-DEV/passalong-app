@@ -168,7 +168,7 @@ class _ItemGalleryState extends State<ItemGallery> {
                 ),
               ),
             ],
-            if (photos.isNotEmpty)
+            if (photos.length > 1)
               PositionedDirectional(
                 start: 12,
                 bottom: 12,

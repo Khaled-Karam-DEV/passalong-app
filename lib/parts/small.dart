@@ -8,6 +8,10 @@ import 'look.dart';
 import 'problems.dart';
 import 'tokens.dart';
 
+/// For a field with its button right below: when the keyboard of the phone
+/// comes, both stay above it, not only the line one writes in.
+const EdgeInsets aboveKeyboard = EdgeInsets.fromLTRB(20, 20, 20, 160);
+
 /// A quiet surface with a hairline.
 class Sheet extends StatelessWidget {
   const Sheet({

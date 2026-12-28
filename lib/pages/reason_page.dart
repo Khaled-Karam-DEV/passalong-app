@@ -104,6 +104,7 @@ class _ReasonPageState extends State<ReasonPage> with Acting<ReasonPage> {
               controller: _words,
               builder: (direction, align) => TextField(
                 controller: _words,
+                scrollPadding: aboveKeyboard,
                 textDirection: direction,
                 textAlign: align,
                 minLines: 3,

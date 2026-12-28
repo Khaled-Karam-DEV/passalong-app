@@ -183,6 +183,7 @@ class _OrderTrustState extends State<OrderTrust> with Acting<OrderTrust> {
           controller: _words,
           builder: (direction, align) => TextField(
             controller: _words,
+            scrollPadding: aboveKeyboard,
             textDirection: direction,
             textAlign: align,
             minLines: 2,

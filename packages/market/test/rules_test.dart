@@ -450,6 +450,32 @@ void main() {
     }
   });
 
+  test('an open offer ends when somebody else reserves the thing', () async {
+    final desk = await Desk.open();
+    final seller = desk.join('seller');
+    final buyer = desk.join('buyer');
+    final other = desk.join('other');
+    final item = desk.putUp(seller, price: 2000)['id'];
+    final offer = desk.ask(
+      buyer,
+      'POST',
+      '/api/items/$item/offers',
+      body: {'amount': 1500},
+      status: 201,
+    )['id'];
+    final order = desk.ask(
+      other,
+      'POST',
+      '/api/items/$item/orders',
+      status: 201,
+    )['id'];
+    expect(desk.ask(buyer, 'GET', '/api/offers/$offer')['state'], 'lapsed');
+    // For sale again, but the old offer does not come back.
+    desk.ask(other, 'POST', '/api/orders/$order/cancel');
+    expect(desk.ask(buyer, 'GET', '/api/offers/$offer')['state'], 'lapsed');
+    desk.ask(seller, 'POST', '/api/offers/$offer/accept', status: 409);
+  });
+
   test('half of an odd price is rounded up', () async {
     final desk = await Desk.open();
     final item = desk.putUp(desk.join('seller'), price: 2001)['id'];

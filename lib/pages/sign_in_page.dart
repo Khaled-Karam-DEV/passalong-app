@@ -239,6 +239,7 @@ class _SignInPageState extends State<SignInPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: _password,
+                      scrollPadding: aboveKeyboard,
                       obscureText: _obscure,
                       textInputAction: TextInputAction.done,
                       autofillHints: <String>[

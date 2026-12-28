@@ -164,6 +164,7 @@ class _WalletPageState extends State<WalletPage> with Acting<WalletPage> {
         const SizedBox(height: 12),
         TextField(
           controller: _amount,
+          scrollPadding: aboveKeyboard,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: texts.walletPayoutAmount,

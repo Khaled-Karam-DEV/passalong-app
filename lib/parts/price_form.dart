@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../l10n/made/texts.dart';
 import 'deal_text.dart';
 import 'format.dart';
+import 'small.dart';
 
 /// One price, between the lowest that is allowed and the full one.
 class PriceForm extends StatefulWidget {
@@ -74,6 +75,7 @@ class _PriceFormState extends State<PriceForm> {
         TextField(
           controller: _text,
           focusNode: _focus,
+          scrollPadding: aboveKeyboard,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
           onSubmitted: widget.busy ? null : (_) => _submit(),

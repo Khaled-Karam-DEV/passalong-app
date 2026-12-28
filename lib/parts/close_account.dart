@@ -76,6 +76,7 @@ class _CloseAccountState extends State<CloseAccount> with Acting<CloseAccount> {
         if (!demo && _open) ...<Widget>[
           TextField(
             controller: _password,
+            scrollPadding: aboveKeyboard,
             obscureText: true,
             autocorrect: false,
             enableSuggestions: false,

@@ -80,8 +80,9 @@ void main() {
 
     current.value = onePhoto;
     await tester.pumpAndSettle();
-    expect(find.text('1 of 1'), findsOneWidget);
-    expect(find.text('3 of 1'), findsNothing);
+    // One photo needs no counter, and an old number would be wrong.
+    expect(find.textContaining(' of '), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('photo 1 of 1')), findsOneWidget);
   });
 
   testWidgets('PutUpPage skips autosave on invalid price and warns on back', (

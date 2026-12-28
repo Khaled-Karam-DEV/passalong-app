@@ -10,6 +10,7 @@ import 'package:passalong/pages/put_up_page.dart';
 import 'package:passalong/pages/start_page.dart';
 import 'package:passalong/pages/talk_page.dart';
 import 'package:passalong/pages/wallet_page.dart';
+import 'package:passalong/parts/item_buyer.dart';
 import 'package:passalong/parts/small.dart';
 import 'package:passalong/parts/stars.dart';
 
@@ -79,6 +80,35 @@ class _Fast {
 }
 
 void main() {
+  testWidgets('three presses on one picture let one day pass, not three', (
+    tester,
+  ) async {
+    final visit = await Visit.begin(tester);
+    await buyTheMirror(visit);
+    final before = visit.demo.market.now;
+    await _Fast(visit, 0).say(visit.texts.demoDayLater);
+    expect(visit.demo.market.now.difference(before).inHours, 24);
+    await visit.end();
+  });
+
+  testWidgets('paid is paid, also when the page below has loaded again', (
+    tester,
+  ) async {
+    final visit = await Visit.begin(tester);
+    await visit.be('Omar');
+    await visit.openThing(chair);
+    await visit.press(find.byType(FilledButton));
+    // It is reserved now, so the part that waits for the payment is gone.
+    tester
+        .widget<ItemBuyer>(find.byType(ItemBuyer, skipOffstage: false))
+        .onChanged();
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemBuyer, skipOffstage: false), findsNothing);
+    await visit.press(find.widgetWithText(FilledButton, payLabel(visit)));
+    expect(find.byType(OrderPage), findsOneWidget);
+    await visit.end();
+  });
+
   for (final (gap, slow) in const <(int, int?)>[
     (0, null),
     (60, null),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:passalong/data/deals.dart';
@@ -30,6 +32,8 @@ const Map<String, int?> _prices = <String, int?>{
   '0': null,
   '-30': null,
   '30.999': null,
+  // One and a half, not one thousand five hundred.
+  '١٫٥٠٠': null,
   '3e1': null,
   '30 or 31': null,
   r'$': null,
@@ -163,6 +167,43 @@ void main() {
     );
     expect(tester.widget<TextField>(price).controller!.text, 'thirty five');
     expect((await kept()).state, ItemState.draft);
+    await visit.end();
+  });
+
+  testWidgets('a live thing is not saved with a price that is none', (
+    tester,
+  ) async {
+    final visit = await Visit.begin(tester);
+    final texts = visit.texts;
+    await visit.be('Nadia');
+    final start = tester.widget<StartPage>(find.byType(StartPage));
+    final own = (await tester.runAsync(
+      () => start.shop.getMyItems(),
+    ))!.items.firstWhere((one) => one.title == thing);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => PutUpPage(
+                shop: start.shop,
+                photoPicker: start.photoPicker,
+                editingItem: own,
+              ),
+            ),
+          ),
+    );
+    await tester.pumpAndSettle();
+    final price = find.widgetWithText(TextField, texts.fieldPrice('USD'));
+    await tester.ensureVisible(price);
+    await tester.enterText(price, 'thirty five');
+    await visit.press(find.byType(FilledButton).last);
+    // Still here, with the words and the reason, and nothing has changed.
+    final field = tester.widget<TextField>(price);
+    expect(field.controller!.text, 'thirty five');
+    expect(field.decoration!.errorText, isNotNull);
+    final now = (await tester.runAsync(() => start.shop.getItem(own.id)))!;
+    expect((now.price, now.version), (own.price, own.version));
     await visit.end();
   });
 

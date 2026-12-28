@@ -157,6 +157,7 @@ class _OrderActionsState extends State<OrderActions> with Acting<OrderActions> {
         if (can.contains('send') && !order.handedOver) ...<Widget>[
           TextField(
             controller: _tracking,
+            scrollPadding: aboveKeyboard,
             maxLength: 200,
             decoration: InputDecoration(
               labelText: texts.orderTracking,
