@@ -42,6 +42,23 @@ void main() {
     });
   }
 
+  testWidgets('after a choice the keyboard does not come back', (tester) async {
+    final visit = await Visit.begin(tester, size: _phone);
+    final texts = visit.texts;
+    await visit.be('Omar');
+    await visit.say(texts.navPutUp);
+    await tester.showKeyboard(find.widgetWithText(TextField, texts.fieldTitle));
+    tester.testTextInput.enterText('Yellow chair');
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await visit.say(texts.chooseCategory);
+    await visit.say('Books and music');
+    // It would lie over the next question.
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('Yellow chair'), findsOneWidget);
+    await visit.end();
+  });
+
   testWidgets('it hides no button on the way of a sale', (tester) async {
     final visit = await Visit.begin(tester, size: _phone);
     final texts = visit.texts;

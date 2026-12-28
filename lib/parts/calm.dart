@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,7 +12,21 @@ class PageChanges extends NavigatorObserver {
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     // The first page of all has nothing before it.
     if (previousRoute != null) {
+      _closeKeyboard();
       onChange?.call();
+    }
+  }
+
+  /// Else the field below gets the focus back, and the keyboard of the phone
+  /// comes up again over what is asked next.
+  void _closeKeyboard() {
+    final node = FocusManager.instance.primaryFocus;
+    final isPhone =
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    if (isPhone &&
+        node?.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      node!.unfocus();
     }
   }
 
