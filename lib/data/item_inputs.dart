@@ -31,6 +31,40 @@ class ItemDraft {
   final int? price;
   final int postage;
 
+  /// The item was changed somewhere else too. What this person changed since
+  /// [before] stays, everything else is as in [latest].
+  ItemDraft over(ItemDraft latest, {required ItemDraft before}) {
+    T pick<T>(T mine, T old, T now) => mine == old ? now : mine;
+    String words(String mine, String old, String now) =>
+        mine.trim() == old.trim() ? now : mine;
+    // Details belong to their category, so the two stay together.
+    final ownCategory = category != before.category;
+    final sameCategory = !ownCategory && latest.category == before.category;
+    return ItemDraft(
+      title: words(title, before.title, latest.title),
+      description: words(description, before.description, latest.description),
+      category: pick(category, before.category, latest.category),
+      condition: pick(condition, before.condition, latest.condition),
+      details: ownCategory
+          ? details
+          : !sameCategory
+          ? latest.details
+          : <String, String>{
+              for (final key in <String>{
+                ...latest.details.keys,
+                ...details.keys,
+              })
+                key: words(
+                  details[key] ?? '',
+                  before.details[key] ?? '',
+                  latest.details[key] ?? '',
+                ),
+            },
+      price: pick(price, before.price, latest.price),
+      postage: pick(postage, before.postage, latest.postage),
+    );
+  }
+
   ItemDraft copyWith({
     String? title,
     String? description,

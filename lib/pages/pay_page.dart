@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Ink;
 
+import '../data/api.dart';
 import '../data/deals.dart';
 import '../data/models.dart';
 import '../l10n/made/texts.dart';
@@ -54,9 +55,36 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
   bool _refuse = false;
   bool _tried = false;
   bool _gone = false;
+  bool _looking = false;
 
+  /// The server does not take it. Perhaps because it already has: an answer
+  /// can get lost on its way, and then nobody here knows that it is paid.
   @override
-  void onOldView() => setState(() => _gone = true);
+  void onOldView() => unawaited(_look());
+
+  Future<void> _look() async {
+    setState(() => _looking = true);
+    try {
+      final now = await widget.deals.order(widget.order.id);
+      if (!mounted) {
+        return;
+      }
+      if (now.paidAt != null) {
+        Navigator.of(context).pop(now);
+      } else {
+        setState(() => _gone = true);
+      }
+    } on ApiProblem catch (error) {
+      // Still not known. The button asks again.
+      if (mounted) {
+        setState(() => problem = error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _looking = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -192,10 +220,10 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
               ),
               const SizedBox(height: 8),
               FilledButton(
-                onPressed: busy ? null : () => unawaited(_pay()),
+                onPressed: busy || _looking ? null : () => unawaited(_pay()),
                 child: Text(texts.orderPay(money(order.total, currency))),
               ),
-              ProblemLine(problem: problem),
+              if (!_looking) ProblemLine(problem: problem),
             ],
           ],
         ),

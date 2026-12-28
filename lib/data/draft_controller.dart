@@ -198,6 +198,8 @@ class DraftController extends ChangeNotifier {
     _notify();
   }
 
+  /// Takes over what was changed somewhere else. What this person typed and
+  /// could not save stays, and is saved with the next step.
   Future<bool> reloadVersion() async {
     final current = _item;
     if (_disposed || current == null) return false;
@@ -207,6 +209,10 @@ class DraftController extends ChangeNotifier {
         () async => _isStale(gen) ? null : shop.getItem(current.id),
       );
       if (_isStale(gen) || latest == null) return false;
+      _draft = _draft.over(
+        ItemDraft.fromItem(latest),
+        before: ItemDraft.fromItem(_item ?? current),
+      );
       _item = latest;
       _version = latest.version;
       _status = SaveStatus.idle;

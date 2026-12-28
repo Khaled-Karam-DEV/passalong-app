@@ -51,6 +51,9 @@ class _PutUpFormState extends State<PutUpForm> {
   String? _priceError;
   String? _postageError;
 
+  /// The fields of the details keep their own text. A new number makes them new.
+  int _loaded = 0;
+
   @override
   void initState() {
     super.initState();
@@ -68,6 +71,38 @@ class _PutUpFormState extends State<PutUpForm> {
           : formatMinorForInput(initial.postage, currency),
     );
     _description = TextEditingController(text: initial.description);
+  }
+
+  Future<void> _loadLatest() async {
+    if (!await widget.controller.reloadVersion() || !mounted) {
+      return;
+    }
+    final now = widget.controller.draft;
+    final currency = widget.shop.rules.currency;
+    void show(TextEditingController field, String text) {
+      if (field.text != text) {
+        field.text = text;
+      }
+    }
+
+    show(_title, now.title);
+    show(_description, now.description);
+    if (_priceError != null || parseMoney(_price.text, currency) != now.price) {
+      show(
+        _price,
+        now.price == null ? '' : formatMinorForInput(now.price!, currency),
+      );
+    }
+    if (_postageError != null ||
+        (parseMoney(_postage.text, currency) ?? 0) != now.postage) {
+      show(
+        _postage,
+        now.postage == 0 ? '' : formatMinorForInput(now.postage, currency),
+      );
+    }
+    setState(() => _loaded++);
+    _setMoneyError(isPostage: false, code: null);
+    _setMoneyError(isPostage: true, code: null);
   }
 
   @override
@@ -133,7 +168,7 @@ class _PutUpFormState extends State<PutUpForm> {
         SaveStatusBar(
           status: widget.controller.status,
           problem: widget.controller.lastProblem,
-          onReloadVersion: () => unawaited(widget.controller.reloadVersion()),
+          onReloadVersion: () => unawaited(_loadLatest()),
         ),
         const SizedBox(height: 12),
         KeyedSubtree(
@@ -210,6 +245,7 @@ class _PutUpFormState extends State<PutUpForm> {
           KeyedSubtree(
             key: widget.fieldKeys['details'],
             child: CategoryDetailsFields(
+              key: ValueKey<int>(_loaded),
               category: category,
               values: draft.details,
               fieldErrors: errors,

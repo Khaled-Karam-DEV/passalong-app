@@ -264,7 +264,13 @@ class Session extends ChangeNotifier {
     final previousId = _member?.id ?? _lastMemberId;
     final token = auth.token;
     if (token != null && token.isNotEmpty) {
-      await _tokenStore.write(token);
+      try {
+        await _tokenStore.write(token);
+      } on Object {
+        // This phone cannot keep it. Then it is good until the app is closed,
+        // and whoever was signed in before must not come back instead.
+        await _safeDeleteToken();
+      }
       _api.token = token;
     }
     if (previousId != null && previousId != auth.member.id && _cache != null) {
