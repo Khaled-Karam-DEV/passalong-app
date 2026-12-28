@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:market/market.dart' show MemoryJournal;
+import 'package:http/http.dart' as http;
+import 'package:market/market.dart' show MarketClient, MemoryJournal;
+import 'package:passalong/data/api.dart';
 import 'package:passalong/app.dart';
 import 'package:passalong/data/choices.dart';
 import 'package:passalong/data/token_store.dart';
@@ -8,9 +12,29 @@ import 'package:passalong/demo/demo.dart';
 import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/talk_page.dart';
+import 'package:passalong/parts/calm.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_fixtures.dart';
+
+/// The shop hears it after half of the time, the app hears back after all of it.
+class _SlowLine extends http.BaseClient {
+  _SlowLine(this._time, this._inner);
+
+  final Duration _time;
+  final http.Client _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    await Future<void>.delayed(_time ~/ 2);
+    final answer = await _inner.send(request);
+    await Future<void>.delayed(_time ~/ 2);
+    return answer;
+  }
+
+  @override
+  void close() => _inner.close();
+}
 
 /// Somebody who tries the demo, from the first page to the last.
 class Visit {
@@ -22,7 +46,16 @@ class Visit {
   final MemoryJournal journal;
   final Texts texts;
 
+  /// Nobody presses in the first moment of a page, and the app takes no press
+  /// then.
+  Future<void> _look() async {
+    await tester.pumpAndSettle();
+    await tester.pump(Calm.moment);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> back() async {
+    await _look();
     // The tooltip is in the language of the app, so look for the button.
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
@@ -36,6 +69,7 @@ class Visit {
     ThemeMode mode = ThemeMode.light,
     MemoryJournal? journal,
     MemoryTokenStore? tokens,
+    Duration? slow,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     tester.view
@@ -59,7 +93,21 @@ class Visit {
       App(
         key: UniqueKey(),
         choices: choices,
-        api: demo.api,
+        api: slow == null
+            ? demo.api
+            : Api(
+                baseUrl: demo.api.baseUrl,
+                isInside: true,
+                client: _SlowLine(
+                  slow,
+                  MarketClient(
+                    demo.market,
+                    loadPicture: (String name) async => Uint8List.sublistView(
+                      await DiskFiles().load('assets/demo/photos/$name'),
+                    ),
+                  ),
+                ),
+              ),
         tokenStore: demo.tokens,
         cache: MemoryCache(),
         photoPicker: FakePhotoPicker(),
@@ -78,7 +126,7 @@ class Visit {
 
   Future<void> press(Finder finder) async {
     await tester.ensureVisible(finder.first);
-    await tester.pumpAndSettle();
+    await _look();
     await tester.tap(finder.first);
     await tester.pumpAndSettle();
   }

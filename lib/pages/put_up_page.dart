@@ -186,7 +186,7 @@ class _PutUpPageState extends State<PutUpPage> {
       if (!mounted) return;
       setState(() => _submitting = false);
       if (ok && !widget.isTab && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(_controller.item);
+        closePage(context, _controller.item);
       } else {
         _scrollToFirst();
       }
@@ -216,7 +216,7 @@ class _PutUpPageState extends State<PutUpPage> {
         ),
       );
     } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(published);
+      closePage(context, published);
     }
   }
 
@@ -262,13 +262,13 @@ class _PutUpPageState extends State<PutUpPage> {
         return;
       }
       if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(_controller.item);
+        closePage(context, _controller.item);
       }
       return;
     }
     if (_controller.hasDirtyChanges) await _controller.flushSave();
     if (mounted && Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(_controller.item);
+      closePage(context, _controller.item);
     }
   }
 

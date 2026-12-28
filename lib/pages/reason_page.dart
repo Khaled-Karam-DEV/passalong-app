@@ -58,7 +58,7 @@ class _ReasonPageState extends State<ReasonPage> with Acting<ReasonPage> {
       (String key) => widget.onSend(reason, words, key),
     );
     if (done && mounted) {
-      Navigator.of(context).pop(true);
+      closePage(context, true);
     }
   }
 

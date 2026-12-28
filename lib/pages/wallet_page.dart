@@ -69,6 +69,10 @@ class _WalletPageState extends State<WalletPage> with Acting<WalletPage> {
   }
 
   Future<void> _payOut(int free) async {
+    if (busy || (_paidOut != null && _amount.text.isEmpty)) {
+      // Pressed twice. It went well, and that must stay to be read.
+      return;
+    }
     final amount = parseMoney(_amount.text, widget.deals.shop.rules.currency);
     final wrong = amount == null || amount <= 0 || amount > free;
     setState(() {

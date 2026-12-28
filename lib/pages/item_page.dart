@@ -220,7 +220,7 @@ class _ItemPageState extends State<ItemPage> {
       if (!mounted) {
         return;
       }
-      Navigator.of(context).pop();
+      closePage<void>(context);
     } on ApiProblem catch (problem) {
       if (!mounted) {
         return;

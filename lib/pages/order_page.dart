@@ -258,7 +258,7 @@ class _OrderPageState extends State<OrderPage> {
           order: order,
           trust: trust,
           photoPicker: _photoPicker,
-          onChanged: () => unawaited(_load()),
+          onChanged: _load,
         ),
       if (widget.withTalk && order.other.name.trim().isNotEmpty)
         Align(

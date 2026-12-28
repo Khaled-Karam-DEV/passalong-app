@@ -77,16 +77,20 @@ class _ItemBuyerState extends State<ItemBuyer> with Acting<ItemBuyer> {
 
   Future<void> _reserved(Order order) async {
     final navigator = Navigator.of(context);
-    await openPage<Order>(context, PayPage(deals: widget.deals, order: order));
-    if (!mounted) {
+    final deals = widget.deals;
+    await openPage<Order>(context, PayPage(deals: deals, order: order));
+    if (mounted) {
+      widget.onChanged();
+    }
+    if (!navigator.mounted) {
       return;
     }
-    widget.onChanged();
+    // The page below may have loaded again, and show this no more.
     unawaited(
       navigator.push<void>(
         MaterialPageRoute<void>(
           builder: (BuildContext context) =>
-              OrderPage(deals: widget.deals, orderId: order.id, withTalk: true),
+              OrderPage(deals: deals, orderId: order.id, withTalk: true),
         ),
       ),
     );
@@ -112,7 +116,7 @@ class _ItemBuyerState extends State<ItemBuyer> with Acting<ItemBuyer> {
           price: widget.price,
           mayBegin: _signedIn,
           onOrder: (Order order) => unawaited(_reserved(order)),
-          onOffer: () => unawaited(_openTalk()),
+          onOffer: _openTalk,
           onChanged: widget.onChanged,
         ),
         const SizedBox(height: 12),

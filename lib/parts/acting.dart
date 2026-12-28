@@ -18,11 +18,15 @@ mixin Acting<T extends StatefulWidget> on State<T> {
   bool busy = false;
   ApiProblem? problem;
 
+  /// Answered, but the picture on the screen is still the one from before. A
+  /// press on it was meant for what has just been done.
+  bool _tooEarly = false;
+
   /// What is shown here is old.
   void onOldView() {}
 
   Future<bool> act(String what, Future<void> Function(String key) run) async {
-    if (busy) {
+    if (busy || _tooEarly) {
       return false;
     }
     setState(() {
@@ -45,6 +49,8 @@ mixin Acting<T extends StatefulWidget> on State<T> {
     } finally {
       if (mounted) {
         setState(() => busy = false);
+        _tooEarly = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _tooEarly = false);
       }
     }
   }

@@ -10,6 +10,7 @@ import '../l10n/made/texts.dart';
 import '../parts/choice_box.dart';
 import '../parts/look.dart';
 import '../parts/problems.dart';
+import '../parts/small.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({
@@ -101,7 +102,7 @@ class _SignInPageState extends State<SignInPage> {
       }
       setState(() => _busy = false);
       if (widget.popOnSuccess && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(true);
+        closePage(context, true);
       }
     } on ApiProblem catch (problem) {
       if (!mounted) {

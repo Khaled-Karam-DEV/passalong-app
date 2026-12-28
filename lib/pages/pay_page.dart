@@ -70,7 +70,7 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
         return;
       }
       if (now.paidAt != null) {
-        Navigator.of(context).pop(now);
+        closePage(context, now);
       } else {
         setState(() => _gone = true);
       }
@@ -137,7 +137,7 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
       );
     });
     if (done && mounted) {
-      Navigator.of(context).pop(paid);
+      closePage(context, paid);
     }
   }
 

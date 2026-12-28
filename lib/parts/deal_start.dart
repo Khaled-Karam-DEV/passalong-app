@@ -27,7 +27,7 @@ class DealStart extends StatefulWidget {
   final String itemId;
   final int price;
   final void Function(Order order) onOrder;
-  final VoidCallback onOffer;
+  final Future<void> Function() onOffer;
   final VoidCallback onChanged;
 
   /// Asked before anything begins, for example to sign in first.
@@ -59,13 +59,18 @@ class _DealStartState extends State<DealStart> with Acting<DealStart> {
   }
 
   Future<void> _offer(int amount) async {
-    final done = await act(
-      'offer ${widget.itemId} $amount',
-      (String key) => widget.deals.makeOffer(widget.itemId, amount, key),
-    );
+    final done = await act('offer ${widget.itemId} $amount', (
+      String key,
+    ) async {
+      await widget.deals.makeOffer(widget.itemId, amount, key);
+      // Where this form closes, "Buy it" comes under the finger. So it stays,
+      // and takes no press, until the offer stands somewhere.
+      if (mounted) {
+        await widget.onOffer();
+      }
+    });
     if (done && mounted) {
       setState(() => _saying = false);
-      widget.onOffer();
     }
   }
 

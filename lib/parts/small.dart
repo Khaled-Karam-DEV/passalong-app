@@ -123,6 +123,14 @@ Future<bool> askSure(
   return answer ?? false;
 }
 
+/// Closes the page of [context] after something that took time. The person may
+/// have gone back by then, and the page in front is another one that must stay.
+void closePage<T extends Object?>(BuildContext context, [T? result]) {
+  if (ModalRoute.of(context)?.isCurrent ?? false) {
+    Navigator.of(context).pop<T>(result);
+  }
+}
+
 Future<T?> openPage<T>(BuildContext context, Widget page) => Navigator.of(
   context,
 ).push<T>(MaterialPageRoute<T>(builder: (BuildContext context) => page));

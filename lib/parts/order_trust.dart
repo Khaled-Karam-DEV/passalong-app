@@ -34,8 +34,8 @@ class OrderTrust extends StatefulWidget {
   final Trust trust;
   final PhotoPicker photoPicker;
 
-  /// The order and all of this are loaded again.
-  final VoidCallback onChanged;
+  /// Loads the order and all of this again.
+  final Future<void> Function() onChanged;
 
   @override
   State<OrderTrust> createState() => _OrderTrustState();
@@ -48,7 +48,7 @@ class _OrderTrustState extends State<OrderTrust> with Acting<OrderTrust> {
   Trusts get _trusts => Trusts(widget.deals.api);
 
   @override
-  void onOldView() => widget.onChanged();
+  void onOldView() => unawaited(widget.onChanged());
 
   @override
   void dispose() {
@@ -74,16 +74,16 @@ class _OrderTrustState extends State<OrderTrust> with Acting<OrderTrust> {
             _trusts.open(widget.order.id, reason, words, key),
       ),
     );
-    if (sent == true && mounted) widget.onChanged();
+    if (sent == true && mounted) await widget.onChanged();
   }
 
   Future<void> _review() async {
     final words = _words.text.trim();
-    final done = await act(
-      'review $_stars $words',
-      (String key) => _trusts.review(widget.order.id, _stars, words, key),
-    );
-    if (done && mounted) widget.onChanged();
+    await act('review $_stars $words', (String key) async {
+      await _trusts.review(widget.order.id, _stars, words, key);
+      // The form stays closed until the review stands in its place.
+      if (mounted) await widget.onChanged();
+    });
   }
 
   @override

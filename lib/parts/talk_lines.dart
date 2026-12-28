@@ -91,7 +91,7 @@ class TalkLines extends StatelessWidget {
         child: OfferCard(
           deals: deals,
           offer: offer,
-          onChanged: () => unawaited(controller.reload()),
+          onChanged: controller.reload,
         ),
       );
     }

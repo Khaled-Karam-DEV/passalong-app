@@ -54,7 +54,7 @@ class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
       (_) => _scope.session.demoSignIn(person),
     );
     if (done && mounted) {
-      Navigator.of(context).pop();
+      closePage<void>(context);
     }
   }
 
@@ -84,7 +84,7 @@ class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
       (_) => _scope.demo.beginAgain(_scope.session, _scope.shop),
     );
     if (done && mounted) {
-      Navigator.of(context).pop();
+      closePage<void>(context);
     }
   }
 

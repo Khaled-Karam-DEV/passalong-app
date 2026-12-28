@@ -24,7 +24,7 @@ class OfferCard extends StatefulWidget {
 
   final Deals deals;
   final Offer offer;
-  final VoidCallback onChanged;
+  final Future<void> Function() onChanged;
 
   @override
   State<OfferCard> createState() => _OfferCardState();
@@ -34,28 +34,29 @@ class _OfferCardState extends State<OfferCard> with Acting<OfferCard> {
   bool _saying = false;
 
   @override
-  void onOldView() => widget.onChanged();
+  void onOldView() => unawaited(widget.onChanged());
 
   Future<void> _answer(String answer) async {
     final id = widget.offer.id;
-    final done = await act(
-      '$answer $id',
-      (String key) => widget.deals.answerOffer(id, answer, key),
-    );
-    if (done && mounted) {
-      widget.onChanged();
-    }
+    await act('$answer $id', (String key) async {
+      await widget.deals.answerOffer(id, answer, key);
+      // The buttons stay closed until the new state is on the page.
+      if (mounted) {
+        await widget.onChanged();
+      }
+    });
   }
 
   Future<void> _counter(int amount) async {
     final id = widget.offer.id;
-    final done = await act(
-      'counter $id $amount',
-      (String key) => widget.deals.counterOffer(id, amount, key),
-    );
+    final done = await act('counter $id $amount', (String key) async {
+      await widget.deals.counterOffer(id, amount, key);
+      if (mounted) {
+        await widget.onChanged();
+      }
+    });
     if (done && mounted) {
       setState(() => _saying = false);
-      widget.onChanged();
     }
   }
 

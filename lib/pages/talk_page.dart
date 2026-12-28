@@ -210,7 +210,7 @@ class _TalkPageState extends State<TalkPage> with WidgetsBindingObserver {
                     itemId: talk.item.id,
                     price: price,
                     onOrder: (Order order) => unawaited(_payOrder(order)),
-                    onOffer: () => unawaited(_talk.reload()),
+                    onOffer: _talk.reload,
                     onChanged: () => unawaited(_talk.reload()),
                   ),
                 if (orderId != null || canBegin) const SizedBox(height: 12),

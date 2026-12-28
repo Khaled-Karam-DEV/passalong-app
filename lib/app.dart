@@ -12,6 +12,7 @@ import 'demo/demo.dart';
 import 'demo/demo_scope.dart';
 import 'l10n/made/texts.dart';
 import 'pages/start_page.dart';
+import 'parts/calm.dart';
 import 'parts/deals_scope.dart';
 import 'parts/look.dart';
 import 'parts/phone_frame.dart';
@@ -52,6 +53,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   late final Shop _shop;
   late final Deals _deals;
   late final PhotoPicker _photoPicker;
+  final PageChanges _changes = PageChanges();
   late final bool _ownsChoices;
   late final bool _ownsApi;
   late final bool _ownsSession;
@@ -124,10 +126,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           locale: _choices.locale,
           localizationsDelegates: Texts.localizationsDelegates,
           supportedLocales: Texts.supportedLocales,
+          navigatorObservers: <NavigatorObserver>[_changes],
           builder: (BuildContext context, Widget? child) {
             final app = DealsScope(
               deals: _deals,
-              child: PhoneFrame(child: child!),
+              child: PhoneFrame(
+                child: Calm(changes: _changes, child: child!),
+              ),
             );
             final demo = widget.demo;
             return demo == null
