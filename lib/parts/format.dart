@@ -51,7 +51,7 @@ int currencyDigits(String currency) {
 }
 
 int? parseMoney(String input, String currency) {
-  final normalized = _normalizeMoneyInput(input);
+  final normalized = _normalizeMoneyInput(input, currency);
   if (normalized.isEmpty) {
     return null;
   }
@@ -196,9 +196,22 @@ bool _validThousands(String text, String sep) {
   return true;
 }
 
-String _normalizeMoneyInput(String input) {
-  final western = _toWesternDigits(input.trim());
-  return western.replaceAll(RegExp(r'[\s\u00A0]'), '');
+/// A price copied from the app has its sign, and marks that nobody sees.
+String _normalizeMoneyInput(String input, String currency) {
+  final bare = _toWesternDigits(input).replaceAll(
+    RegExp(r'[\s\u00A0\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069]'),
+    '',
+  );
+  final sign = NumberFormat.simpleCurrency(
+    locale: 'en',
+    name: currency,
+  ).currencySymbol;
+  if (bare.startsWith(sign)) {
+    return bare.substring(sign.length);
+  }
+  return bare.endsWith(sign)
+      ? bare.substring(0, bare.length - sign.length)
+      : bare;
 }
 
 String _resolveLocale(Locale locale) {
