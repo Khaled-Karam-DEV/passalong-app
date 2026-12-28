@@ -66,7 +66,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     _ownsShop = widget.shop == null;
     _choices = widget.choices ?? Choices();
     _api = widget.api ?? Api();
-    _cache = widget.cache ?? LocalCache();
+    _cache = widget.cache ?? widget.demo?.cache ?? LocalCache();
     _session =
         widget.session ??
         Session(api: _api, tokenStore: widget.tokenStore, cache: _cache);

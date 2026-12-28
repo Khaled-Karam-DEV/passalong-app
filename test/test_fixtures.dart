@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:passalong/data/api.dart';
@@ -303,6 +304,24 @@ class FakePhotoPicker implements PhotoPicker {
     bytes: Uint8List.fromList(<int>[1, 2, 3, 4, 5, 6, 7, 8]),
     filename: name,
   );
+}
+
+/// The real files of the app, read at once: real waiting never ends in the
+/// time of a widget test.
+class DiskFiles extends AssetBundle {
+  @override
+  Future<ByteData> load(String key) =>
+      Future<ByteData>.value(ByteData.sublistView(File(key).readAsBytesSync()));
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) =>
+      Future<String>.value(File(key).readAsStringSync());
+
+  @override
+  Future<T> loadStructuredData<T>(
+    String key,
+    Future<T> Function(String value) parser,
+  ) async => parser(await loadString(key));
 }
 
 /// For page tests: real files never finish inside the fake time of a widget

@@ -7,13 +7,13 @@ abstract class TokenStore {
 }
 
 class SecureTokenStore implements TokenStore {
-  const SecureTokenStore([
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
-  ]) : _storage = storage;
-
-  static const String _key = 'passalong.token';
+  const SecureTokenStore({
+    this._storage = const FlutterSecureStorage(),
+    this._key = 'passalong.token',
+  });
 
   final FlutterSecureStorage _storage;
+  final String _key;
 
   @override
   Future<String?> read() => _storage.read(key: _key);

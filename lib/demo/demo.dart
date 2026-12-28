@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:market/market.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../data/api.dart';
+import '../data/local_cache.dart';
 import '../data/outbox.dart' show newUuid;
 import '../data/session.dart';
 import '../data/shop.dart';
@@ -56,7 +60,10 @@ class Demo {
       clock: clock,
     );
     final store =
-        tokens ?? (kIsWeb ? MemoryTokenStore() : const SecureTokenStore());
+        tokens ??
+        (kIsWeb
+            ? MemoryTokenStore()
+            : const SecureTokenStore(key: 'passalong.demo.token'));
     if (!market.goesOn) {
       // Nobody of an earlier demo is known here any more.
       try {
@@ -71,6 +78,15 @@ class Demo {
   final Market market;
   final TokenStore tokens;
   final Api api;
+
+  /// The same phone can later have the app with a real server. What was seen
+  /// and who was signed in here must never show up there.
+  final LocalCache cache = LocalCache(directoryProvider: _folder);
+
+  static Future<Directory> _folder() async {
+    final all = await getApplicationSupportDirectory();
+    return Directory('${all.path}/demo').create(recursive: true);
+  }
 
   /// Lets one day pass: what is due then, happens.
   Future<void> letADayPass() async =>
