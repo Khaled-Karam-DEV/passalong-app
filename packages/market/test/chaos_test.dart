@@ -15,7 +15,7 @@ typedef Json = Map<String, Object?>;
 class Crowd {
   Crowd(this.shop, this.clock, int seed) : _dice = Random(seed);
 
-  final Market shop;
+  Market shop;
   final TestClock clock;
   final Random _dice;
   final List<String> tokens = [];
@@ -197,8 +197,8 @@ class Crowd {
   }
 
   /// Somebody puts up a new thing, so that the shop is never empty.
-  void _bring() {
-    final token = _any(tokens);
+  void _bring([String? by]) {
+    final token = by ?? _any(tokens);
     Json ask(String method, String path, {Object? body, Upload? upload}) {
       final answer = shop.answer(
         Call(
@@ -231,7 +231,7 @@ class Crowd {
     ask('POST', '$path/publish');
   }
 
-  void act() {
+  (Call, Answer) act() {
     if (_list(tokens.first, '/api/items', 'items').length < 10) {
       _bring();
     }
@@ -245,6 +245,7 @@ class Crowd {
       expect(look(), before, reason: '${call.method} ${call.path} changed it');
     }
     checkBooks();
+    return (call, answer);
   }
 
   void checkBooks() {
@@ -267,6 +268,271 @@ class Crowd {
       }
       if (held.containsKey(account)) {
         expect(amount, held[account], reason: account);
+      }
+    }
+  }
+}
+
+/// The same people, and everything else they can do: write, change photos, sign
+/// out, come back, leave for good, report, and look at what is not theirs.
+class Street extends Crowd {
+  Street(super.shop, super.clock, super.seed, this.done);
+
+  static const String _password = 'long enough 1';
+
+  /// What worked, by name.
+  final Map<String, int> done;
+  String _doing = '';
+
+  Call _named(
+    String name,
+    String method,
+    String path,
+    String token, [
+    Object? body,
+    Upload? upload,
+  ]) {
+    _doing = name;
+    return Call(
+      method,
+      path,
+      token: token,
+      key: 'street-key-${++_key}',
+      body: body,
+      upload: upload,
+    );
+  }
+
+  @override
+  Call _step() {
+    _doing = 'deal';
+    switch (_dice.nextInt(10)) {
+      case 0 || 1 || 2:
+        return super._step();
+      case 3 || 4 || 5:
+        if (_goOn() case final Call next) {
+          return next;
+        }
+    }
+    final token = _any(tokens);
+    final talks = _list(token, '/api/me/talks', 'talks');
+    final mine = [
+      for (final item in _list(token, '/api/me/items', 'items'))
+        if (item['state'] == 'draft' || item['state'] == 'live') item,
+    ];
+    final live = _list(token, '/api/items', 'items');
+    final orders = [
+      ..._list(token, '/api/me/orders?side=buying', 'orders'),
+      ..._list(token, '/api/me/orders?side=selling', 'orders'),
+    ];
+    switch (_dice.nextInt(14)) {
+      case 0 || 1 when talks.isNotEmpty:
+        return _named(
+          'write',
+          'POST',
+          '/api/talks/${_any(talks)['id']}/messages',
+          token,
+          {
+            'clientId': 'words-${_dice.nextInt(400)}',
+            'body': _any(const ['Hello', 'سلام', '  ', '🙂', '\u202Eolleh']),
+          },
+        );
+      case 2 when talks.isNotEmpty:
+        final talk = _any(talks);
+        final last = talk['last'] as Json?;
+        return _named('read', 'PUT', '/api/talks/${talk['id']}/seen', token, {
+          'messageId': last?['id'],
+        });
+      case 3 || 4 || 5 when mine.isNotEmpty:
+        final item = _any(mine);
+        final photos = [
+          for (final photo in item['photos']! as List<Object?>)
+            (photo! as Json)['id']! as String,
+        ];
+        final path = '/api/items/${item['id']}/photos';
+        return switch (_dice.nextInt(4)) {
+          0 when photos.isNotEmpty => _named(
+            'photo away',
+            'DELETE',
+            '$path/${_any(photos)}',
+            token,
+          ),
+          1 => _named('photos turned', 'PUT', '$path/order', token, {
+            'ids': photos.reversed.toList(),
+          }),
+          _ => _named(
+            'photo',
+            'POST',
+            path,
+            token,
+            null,
+            Upload(_smallPicture),
+          ),
+        };
+      case 6 when live.isNotEmpty:
+        return _named(
+          'report',
+          'POST',
+          '/api/items/${_any(live)['id']}/reports',
+          token,
+          {
+            'reason': _any(const ['fake', 'rude', 'nonsense']),
+          },
+        );
+      case 13 when live.isNotEmpty && _dice.nextBool():
+        return _named(
+          'ask',
+          'POST',
+          '/api/items/${_any(live)['id']}/talk',
+          token,
+        );
+      case 7 || 8 when orders.isNotEmpty:
+        final done = [
+          for (final order in orders)
+            if (order['state'] == 'done') order,
+        ];
+        final order = _any(done.isEmpty ? orders : done);
+        return _named(
+          'review',
+          'POST',
+          '/api/orders/${order['id']}/review',
+          token,
+          {'stars': 1 + _dice.nextInt(5), 'words': 'Fine'},
+        );
+      case 9 when tokens.length > 8:
+        return _named('sign out', 'DELETE', '/api/sessions/current', token);
+      case 10 when orders.isNotEmpty:
+        // Most sellers of the start have no password. The demo can be them.
+        final person = _any(orders)[_any(const ['buyer', 'seller'])]! as Json;
+        return _named('be', 'POST', '/api/demo/as', token, {
+          'memberId': person['id'],
+        });
+      case 10 || 11:
+        return _named('come back', 'POST', '/api/sessions', token, {
+          'email': 'p${_dice.nextInt(3)}@example.test',
+          'password': _dice.nextInt(4) == 0 ? 'wrong words 1' : _password,
+          'keep': 'token',
+        });
+      case 12 when tokens.length > 8 && _dice.nextInt(3) > 0:
+        return _named('leave', 'POST', '/api/me/close', token, {
+          'password': _password,
+        });
+      case 13 when _dice.nextInt(4) == 0:
+        return _named('skip', 'POST', '/api/demo/skip', token, {
+          'hours': _dice.nextInt(60),
+        });
+      case 12 || 13 when tokens.length < 14:
+        return _named('join', 'POST', '/api/members', token, {
+          'email': 'n${++_key}@example.test',
+          'password': _password,
+          'name': 'New $_key',
+          'keep': 'token',
+        });
+    }
+    _doing = 'deal';
+    return super._step();
+  }
+
+  /// The next step of an order, done by the one whose turn it is. With so many
+  /// people coming and going hardly a sale would come to its end by itself.
+  Call? _goOn() {
+    final steps = [
+      for (final token in tokens)
+        for (final side in const ['buying', 'selling'])
+          for (final order in _list(
+            token,
+            '/api/me/orders?side=$side',
+            'orders',
+          ))
+            for (final what in const ['pay', 'send', 'problem', 'right'])
+              if ((order['can']! as List<Object?>).contains(what)) ...[
+                (token, what, order['id']),
+                if (order['state'] == 'problem')
+                  (token, 'problem/photos', order['id']),
+              ],
+    ];
+    if (steps.isEmpty) {
+      return null;
+    }
+    final (token, what, id) = _any(steps);
+    if (what == 'problem/photos') {
+      return _named(
+        'problem photo',
+        'POST',
+        '/api/orders/$id/$what',
+        token,
+        null,
+        Upload(_smallPicture),
+      );
+    }
+    return _named(what, 'POST', '/api/orders/$id/$what', token, {
+      'card': 'good',
+      'address': {'name': 'A', 'street': 'B', 'town': 'C', 'country': 'D'},
+      'tracking': 'T',
+      'reason': 'fake',
+      'words': 'It is plastic',
+    });
+  }
+
+  @override
+  (Call, Answer) act() {
+    final (call, answer) = super.act();
+    if (answer.status < 300) {
+      done.update(_doing, (count) => count + 1, ifAbsent: () => 1);
+      if (answer.json case {'token': final String token}) {
+        tokens.add(token);
+      }
+      if (_doing == 'sign out' || _doing == 'leave') {
+        final gone = call.token!;
+        expect(_get(gone, '/api/me').status, 401);
+        tokens.removeWhere((one) => _get(one, '/api/me').status == 401);
+        expect(tokens, isNot(contains(gone)));
+      }
+      if (_doing == 'join') {
+        _bring(tokens.last);
+      }
+    }
+    checkDoors();
+    return (call, answer);
+  }
+
+  Answer _get(String token, String path) =>
+      shop.answer(Call('GET', path, token: token));
+
+  /// Nobody sees an order, a talk or a wallet of somebody else, a thing is in
+  /// one open order only, and no order has a stranger's address.
+  void checkDoors() {
+    final token = _any(tokens);
+    final me = _get(token, '/api/me').json! as Json;
+    final other = _any(tokens);
+    final talks = _list(other, '/api/me/talks', 'talks');
+    for (final talk in talks) {
+      final isMine = [
+        talk['buyer'],
+        talk['seller'],
+      ].any((one) => (one! as Json)['id'] == me['id']);
+      final seen = _get(token, '/api/talks/${talk['id']}');
+      if (!isMine) {
+        expect(seen.status, anyOf(401, 404));
+      }
+    }
+    final open = <Object?, String>{};
+    for (final one in tokens) {
+      for (final order in _list(one, '/api/me/orders?side=buying', 'orders')) {
+        final id = order['id']! as String;
+        final state = order['state']! as String;
+        if (const {'to_pay', 'held', 'sent', 'problem'}.contains(state)) {
+          final item = (order['item']! as Json)['id'];
+          expect(open.putIfAbsent(item, () => id), id, reason: 'sold twice');
+        }
+        final isMine = [
+          order['buyer'],
+          order['seller'],
+        ].any((person) => (person! as Json)['id'] == me['id']);
+        if (!isMine) {
+          expect(_get(token, '/api/orders/$id').status, anyOf(401, 404));
+          expect(_get(token, '/api/orders/$id/trust').status, anyOf(401, 404));
+        }
       }
     }
   }
@@ -305,4 +571,35 @@ void main() {
       expect(late.look(), seen);
     });
   }
+
+  test('whole streets, closed and opened in between', () async {
+    final done = <String, int>{};
+    for (final seed in [11, 12, 13, 14]) {
+      final clock = TestClock();
+      final journal = MemoryJournal();
+      final street = Street(
+        await openShop(clock: clock, journal: journal),
+        clock,
+        seed,
+        done,
+      )..arrive();
+      for (var i = 1; i <= 1050; i++) {
+        street.act();
+        if (i % 150 == 0) {
+          // The app is closed here, and the same people go on afterwards.
+          await street.shop.written;
+          final seen = street.look();
+          street.shop = await openShop(clock: clock, journal: journal);
+          expect(street.look(), seen, reason: 'street $seed, $i steps');
+        }
+      }
+    }
+    for (final act in const [
+      'deal', 'write', 'read', 'photo', 'photo away', 'photos turned', //
+      'report', 'ask', 'sign out', 'come back', 'be', 'join', 'leave', 'skip',
+      'pay', 'send', 'problem', 'right', 'review', 'problem photo',
+    ]) {
+      expect(done[act] ?? 0, greaterThan(2), reason: act);
+    }
+  });
 }
