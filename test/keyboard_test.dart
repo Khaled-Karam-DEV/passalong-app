@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart' hide Ink;
@@ -131,6 +132,17 @@ void main() {
     expect(search.hitTestable(), findsOneWidget);
     expect(_ring(tester), isNotNull);
     await visit.end();
+  });
+
+  test('Android draws no second line around the whole app', () {
+    for (final folder in <String>['values', 'values-night']) {
+      final theme = File('android/app/src/main/res/$folder/styles.xml');
+      expect(
+        theme.readAsStringSync(),
+        matches(RegExp('defaultFocusHighlightEnabled"[^>]*>false<')),
+        reason: folder,
+      );
+    }
   });
 
   test('the line is easy to see on everything it lies on', () {
