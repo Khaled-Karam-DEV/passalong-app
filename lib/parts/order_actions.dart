@@ -87,19 +87,20 @@ class _OrderActionsState extends State<OrderActions> with Acting<OrderActions> {
     if (!done || !mounted || passed == null) {
       return;
     }
+    final photoPicker = DevicePhotoPicker();
+    if (passed.state == ItemState.draft) {
+      final left = await openPage<Item>(
+        context,
+        PutUpPage(shop: shop, photoPicker: photoPicker, editingItem: passed),
+      );
+      // Left as a draft, there is nothing to look at yet.
+      if (!mounted || left?.state != ItemState.live) {
+        return;
+      }
+    }
     openPageLater(
       context,
-      passed.state == ItemState.draft
-          ? PutUpPage(
-              shop: shop,
-              photoPicker: DevicePhotoPicker(),
-              editingItem: passed,
-            )
-          : ItemPage(
-              itemId: passed.id,
-              shop: shop,
-              photoPicker: DevicePhotoPicker(),
-            ),
+      ItemPage(itemId: passed.id, shop: shop, photoPicker: photoPicker),
     );
   }
 

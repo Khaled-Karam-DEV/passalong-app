@@ -11,9 +11,11 @@ import 'package:passalong/demo/demo_page.dart';
 import 'package:passalong/demo/file_journal.dart';
 import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/pages/order_page.dart';
+import 'package:passalong/pages/pay_page.dart';
 import 'package:passalong/pages/start_page.dart';
 import 'package:passalong/pages/talk_page.dart';
 import 'package:passalong/parts/stamp.dart';
+import 'package:passalong/parts/tag.dart';
 import 'package:passalong/parts/top_choices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -98,6 +100,21 @@ class _Visit {
 
   Future<void> goOnAs(String name) =>
       press(find.text(texts.demoGoOnAs('\u2068$name\u2069')));
+
+  /// Presses what stands further down on a small page, or further [up].
+  Future<void> scrollTo(Finder finder, {bool up = false}) async {
+    await tester.scrollUntilVisible(
+      finder,
+      up ? -100 : 100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await press(finder);
+  }
 
   Future<void> openThing(String title) async {
     await tester.scrollUntilVisible(
@@ -213,6 +230,64 @@ void main() {
       expect(find.text(texts.payHandOver), findsNothing);
       await visit.end();
     });
+
+    for (final (size, letters) in const <(Size, double)>[
+      (Size(400, 900), 1),
+      (Size(320, 640), 2),
+    ]) {
+      testWidgets('"it is right" brings the new stamp in sight '
+          '($language, ${size.width.round()} px)', (tester) async {
+        final visit = await _Visit.begin(
+          tester,
+          language: language,
+          size: size,
+          letters: letters,
+        );
+        final texts = visit.texts;
+        await visit.be('Omar');
+        await visit.openThing('Mustard armchair, 1960s');
+        await visit.scrollTo(find.byType(FilledButton));
+        await visit.scrollTo(
+          find.descendant(
+            of: find.byType(PayPage),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        await visit.scrollTo(
+          find.text(texts.demoGoOnAs('\u2068Nadia Selim\u2069')),
+          up: true,
+        );
+        await visit.scrollTo(
+          find.widgetWithText(FilledButton, texts.orderHandedOver),
+        );
+        await visit.scrollTo(
+          find.text(texts.demoGoOnAs('\u2068Omar Haddad\u2069')),
+          up: true,
+        );
+        await visit.scrollTo(
+          find.widgetWithText(FilledButton, texts.orderRight),
+        );
+        expect(find.byType(Tag), findsNothing);
+        await visit.say(texts.sure);
+        final tag = find.byType(Tag);
+        expect(
+          <String>[
+            for (final owner in tester.widget<Tag>(tag).owners) owner.name,
+          ],
+          <String>['Salma', 'Tomás', 'Nadia', 'Omar'],
+        );
+        // Without a finger on the screen, all of it can be seen.
+        final list = tester.getRect(
+          find.ancestor(of: tag, matching: find.byType(ListView)),
+        );
+        final seen = tester.getRect(
+          find.descendant(of: tag, matching: find.byType(OwnerStamp)).last,
+        );
+        expect(list.expandToInclude(seen), list);
+        expect(tester.takeException(), isNull);
+        await visit.end();
+      });
+    }
 
     testWidgets('all of it fits 320 px with double letters ($language)', (
       tester,

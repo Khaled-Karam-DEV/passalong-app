@@ -17,6 +17,7 @@ import '../parts/look.dart';
 import '../parts/order_actions.dart';
 import '../parts/order_steps.dart';
 import '../parts/order_sums.dart';
+import '../parts/order_tag.dart';
 import '../parts/order_trust.dart';
 import '../parts/problems.dart';
 import '../parts/small.dart';
@@ -55,6 +56,9 @@ class _OrderPageState extends State<OrderPage> {
   ApiProblem? _problem;
   int _turn = 0;
   bool _openingTalk = false;
+
+  /// The sale ended while somebody was looking.
+  bool _endedNow = false;
 
   @override
   void initState() {
@@ -97,6 +101,11 @@ class _OrderPageState extends State<OrderPage> {
     setState(() {
       _problem = null;
       if (before == null || order.version >= before.version) {
+        _endedNow =
+            _endedNow ||
+            (before != null &&
+                before.state != OrderState.done &&
+                order.state == OrderState.done);
         _order = order;
       }
     });
@@ -154,17 +163,23 @@ class _OrderPageState extends State<OrderPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
-              if (_problem != null) ...<Widget>[
-                RetryRow(
-                  message: problemText(_problem!, texts),
-                  onRetry: () => unawaited(_load()),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (order != null)
-                ..._buildOrder(context, order)
-              else if (_problem == null)
-                Text(texts.loading, style: theme.textTheme.bodyMedium),
+              // One piece, so that the tag is there to scroll to.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (_problem != null) ...<Widget>[
+                    RetryRow(
+                      message: problemText(_problem!, texts),
+                      onRetry: () => unawaited(_load()),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (order != null)
+                    ..._buildOrder(context, order)
+                  else if (_problem == null)
+                    Text(texts.loading, style: theme.textTheme.bodyMedium),
+                ],
+              ),
             ],
           ),
         ),
@@ -210,6 +225,8 @@ class _OrderPageState extends State<OrderPage> {
         const SizedBox(height: 12),
         Text(texts.orderSettles(formatMoment(settleBy, locale)), style: quiet),
       ],
+      if (order.state == OrderState.done)
+        OrderTag(deals: widget.deals, order: order, endedNow: _endedNow),
       const SizedBox(height: 16),
       OrderActions(
         deals: widget.deals,
