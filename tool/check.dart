@@ -7,6 +7,10 @@ Future<void> main() async {
   final watch = Stopwatch()..start();
   final ready =
       await _run('packages', 'flutter', <String>['pub', 'get']) &&
+      await _run('packages of the shop', 'dart', <String>[
+        'pub',
+        'get',
+      ], _shop) &&
       await _run('texts', 'flutter', <String>['gen-l10n']);
   if (!ready) {
     exit(1);
