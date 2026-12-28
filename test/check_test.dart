@@ -1,0 +1,60 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/check.dart';
+
+void main() {
+  test('a secret in a file is found, and never said aloud', () {
+    // Put together here, or this file would be found too.
+    final fakes = <String>[
+      'AKIA${'Q' * 16}',
+      'AIza${'x' * 35}',
+      'ghp_${'x' * 36}',
+      'xoxb-${'1' * 12}',
+      'sk_live_${'x' * 24}',
+      'sk-${'x' * 40}',
+      '-----BEGIN RSA ${'PRIVATE'} KEY-----',
+      'eyJ${'x' * 12}.eyJ${'x' * 12}.${'x' * 20}',
+    ];
+    for (final fake in fakes) {
+      final found = secretsIn(
+        'lib/a.dart',
+        utf8.encode('first line\nfinal it = "$fake";\n'),
+      );
+      expect(found, hasLength(1), reason: fake);
+      expect(found.single, startsWith('lib/a.dart:2 looks like '));
+      expect(found.single, isNot(contains(fake)));
+    }
+    expect(
+      secretsIn(
+        'lib/a.dart',
+        utf8.encode('// The task-force-of-the-very-long-words-in-a-row asks\n'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('files with secrets are known by their names, in any language', () {
+    for (final name in const <String>[
+      'android/key.properties',
+      'upload.jks',
+      'docs/clé.pem',
+      'مفتاح.keystore',
+      '.env',
+      'server/.env.local',
+    ]) {
+      expect(isSecretFile(name), isTrue, reason: name);
+    }
+    expect(isSecretFile('.env.example'), isFalse);
+    expect(isSecretFile('lib/main.dart'), isFalse);
+  });
+
+  test('green is not enough: every test has to be there', () {
+    const green = '00:01 +12: a test\n00:02 +13: All tests passed!\n';
+    expect(testProblem(green, 13), isNull);
+    expect(testProblem(green, 14), contains('Only 13'));
+    expect(testProblem('00:02 +13 ~2: All tests passed!', 13), contains('2'));
+    expect(testProblem('No tests ran.', 0), isNotNull);
+  });
+}
