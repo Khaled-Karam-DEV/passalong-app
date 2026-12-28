@@ -1,0 +1,402 @@
+[
+ {
+  "photo": "armchair",
+  "seller": "salma",
+  "title": "Armchair from a shop window",
+  "description": "It stood in the shop window of my father for years. The wool is thick and has no holes.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "Wool and beech",
+   "width_cm": "72"
+  },
+  "price": 9000,
+  "postage": 0,
+  "state": "live",
+  "daysAgo": 1180
+ },
+ {
+  "photo": "armchair",
+  "seller": "tomas",
+  "title": "Mustard reading chair",
+  "description": "I read half a library in it. New rubber under the legs, one stain on the seat that I could not get out.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "Wool and beech",
+   "width_cm": "72"
+  },
+  "price": 10500,
+  "postage": 0,
+  "state": "live",
+  "daysAgo": 430,
+  "passedFrom": "Armchair from a shop window"
+ },
+ {
+  "photo": "armchair",
+  "seller": "nadia",
+  "title": "Mustard armchair, 1960s",
+  "description": "The third home of this chair, look at its tag. One pale stain on the seat, you see it in the photo. Legs are solid. You need two people to carry it.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "Wool and beech",
+   "width_cm": "72"
+  },
+  "price": 12000,
+  "postage": 0,
+  "state": "live",
+  "daysAgo": 0,
+  "passedFrom": "Mustard reading chair"
+ },
+ {
+  "photo": "coat",
+  "seller": "lena",
+  "title": "Wool coat, dark green",
+  "description": "Warm enough for Hamburg in January. The lining was sewn again near the left pocket. I moved somewhere warmer.",
+  "category": "clothes",
+  "condition": "good",
+  "details": {
+   "size": "40",
+   "color": "Dark green"
+  },
+  "price": 4800,
+  "postage": 650,
+  "state": "live",
+  "daysAgo": 1
+ },
+ {
+  "photo": "lamp",
+  "seller": "grace",
+  "title": "Brass desk lamp",
+  "description": "Heavy, from the seventies. The shade has marks I decided to like. New cable last year.",
+  "category": "home",
+  "condition": "worn",
+  "details": {
+   "material": "Brass"
+  },
+  "price": 4000,
+  "postage": 800,
+  "state": "live",
+  "daysAgo": 1
+ },
+ {
+  "photo": "teapot",
+  "seller": "salma",
+  "title": "Blue enamel teapot",
+  "description": "Two chips on the lid, none inside. Makes four glasses. It whistles a little when it pours.",
+  "category": "home",
+  "condition": "worn",
+  "details": {
+   "material": "Enamel"
+  },
+  "price": 1400,
+  "postage": 400,
+  "state": "live",
+  "daysAgo": 2
+ },
+ {
+  "photo": "boots",
+  "seller": "tomas",
+  "title": "Leather ankle boots",
+  "description": "Resoled in spring. They have walked a lot of Porto and have plenty left.",
+  "category": "clothes",
+  "condition": "good",
+  "details": {
+   "size": "43",
+   "color": "Brown"
+  },
+  "price": 5500,
+  "postage": 700,
+  "state": "live",
+  "daysAgo": 2
+ },
+ {
+  "photo": "denim-jacket",
+  "seller": "dina",
+  "title": "Faded denim jacket",
+  "description": "Faded by the sun, not by a factory. One button does not match, on purpose.",
+  "category": "clothes",
+  "condition": "good",
+  "details": {
+   "size": "M",
+   "color": "Blue"
+  },
+  "price": 2600,
+  "postage": 450,
+  "state": "live",
+  "daysAgo": 3
+ },
+ {
+  "photo": "guitar",
+  "seller": "youssef",
+  "title": "جيتار كلاسيك للمبتدئين",
+  "description": "تعلّمت عليه أول ثلاث أغانٍ في حياتي. الصوت دافئ، وفيه خدش صغير خلف الرقبة. الأوتار جديدة.",
+  "category": "books",
+  "condition": "good",
+  "details": {},
+  "price": 7500,
+  "postage": 1200,
+  "state": "live",
+  "daysAgo": 3
+ },
+ {
+  "photo": "silk-scarf",
+  "seller": "hana",
+  "title": "وشاح حرير بورود برتقالية",
+  "description": "كان لوالدتي. غُسل باليد دائمًا، ولا يوجد فيه أي سحب.",
+  "category": "clothes",
+  "condition": "like_new",
+  "details": {
+   "size": "90 × 90",
+   "color": "برتقالي"
+  },
+  "price": 2200,
+  "postage": 300,
+  "state": "live",
+  "daysAgo": 4
+ },
+ {
+  "photo": "rug",
+  "seller": "ivo",
+  "title": "Small red kilim",
+  "description": "Woven by hand in the hills near Sliven. The fringe is uneven on one side.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "Wool",
+   "width_cm": "90"
+  },
+  "price": 8900,
+  "postage": 1100,
+  "state": "live",
+  "daysAgo": 4
+ },
+ {
+  "photo": "mirror",
+  "seller": "nadia",
+  "title": "Round rattan mirror",
+  "description": "It made my small hall look like a bigger hall. Hook included.",
+  "category": "home",
+  "condition": "like_new",
+  "details": {
+   "material": "Rattan",
+   "width_cm": "60"
+  },
+  "price": 3500,
+  "postage": 900,
+  "state": "live",
+  "daysAgo": 5
+ },
+ {
+  "photo": "sneakers",
+  "seller": "pete",
+  "title": "White canvas sneakers",
+  "description": "Worn one summer. The soles have seen a balcony and a beach, a wash would help.",
+  "category": "clothes",
+  "condition": "worn",
+  "details": {
+   "size": "42",
+   "color": "White"
+  },
+  "price": 1200,
+  "postage": 500,
+  "state": "live",
+  "daysAgo": 6
+ },
+ {
+  "photo": "backpack",
+  "seller": "salma",
+  "title": "Canvas and leather backpack",
+  "description": "Carried a laptop for two years. The zip was changed and runs well now.",
+  "category": "clothes",
+  "condition": "good",
+  "details": {
+   "size": "20 l",
+   "color": "Olive"
+  },
+  "price": 3800,
+  "postage": 600,
+  "state": "live",
+  "daysAgo": 6
+ },
+ {
+  "photo": "bookshelf",
+  "seller": "grace",
+  "title": "Small pine bookshelf",
+  "description": "Three shelves, no wobble. Comes in one piece, fits in a small car.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "Pine",
+   "width_cm": "62"
+  },
+  "price": 3000,
+  "postage": 0,
+  "state": "live",
+  "daysAgo": 7
+ },
+ {
+  "photo": "plates",
+  "seller": "hana",
+  "title": "ستة أطباق مرسومة باليد",
+  "description": "اشتريناها من الفيوم. طبق واحد فيه شرخ رفيع لا يؤثر على الاستخدام.",
+  "category": "home",
+  "condition": "good",
+  "details": {
+   "material": "فخار"
+  },
+  "price": 2800,
+  "postage": 700,
+  "state": "live",
+  "daysAgo": 7
+ },
+ {
+  "photo": "film-camera",
+  "seller": "lena",
+  "title": "35 mm film camera",
+  "description": "Shutter and light meter work, I tested both with a roll in October. The strap is older than me.",
+  "category": "electronics",
+  "condition": "good",
+  "details": {
+   "works": "yes"
+  },
+  "price": 9500,
+  "postage": 900,
+  "state": "live",
+  "daysAgo": 8
+ },
+ {
+  "photo": "turntable",
+  "seller": "ivo",
+  "title": "Record player with a wooden case",
+  "description": "Plays well. The lid does not stay open by itself, I use a wine cork.",
+  "category": "electronics",
+  "condition": "worn",
+  "details": {
+   "works": "yes"
+  },
+  "price": 11000,
+  "postage": 1500,
+  "state": "live",
+  "daysAgo": 9
+ },
+ {
+  "photo": "headphones",
+  "seller": "omar",
+  "title": "Over-ear headphones",
+  "description": "Sound is still great. The ear pads are peeling, new ones cost about ten.",
+  "category": "electronics",
+  "condition": "worn",
+  "details": {
+   "works": "yes"
+  },
+  "price": 4500,
+  "postage": 500,
+  "state": "live",
+  "daysAgo": 9
+ },
+ {
+  "photo": "radio",
+  "seller": "dina",
+  "title": "Red transistor radio",
+  "description": "My grandfather followed the football on it. FM works, AM only at night.",
+  "category": "electronics",
+  "condition": "worn",
+  "details": {
+   "works": "partly"
+  },
+  "price": 3200,
+  "postage": 500,
+  "state": "live",
+  "daysAgo": 10
+ },
+ {
+  "photo": "keyboard",
+  "seller": "pete",
+  "title": "Loud old keyboard",
+  "description": "Every key works and everybody in the house will know it.",
+  "category": "electronics",
+  "condition": "good",
+  "details": {
+   "works": "yes"
+  },
+  "price": 4200,
+  "postage": 800,
+  "state": "live",
+  "daysAgo": 11
+ },
+ {
+  "photo": "game-console",
+  "seller": "youssef",
+  "title": "جهاز ألعاب محمول من التسعينات",
+  "description": "يعمل جيدًا، والشاشة فيها خدوش خفيفة. معه غطاء البطارية الأصلي.",
+  "category": "electronics",
+  "condition": "worn",
+  "details": {
+   "works": "yes"
+  },
+  "price": 5200,
+  "postage": 400,
+  "state": "live",
+  "daysAgo": 12
+ },
+ {
+  "photo": "novels",
+  "seller": "grace",
+  "title": "Nine paperbacks",
+  "description": "Crime, mostly. Cracked spines, all pages there. One has a train ticket in it, I left it.",
+  "category": "books",
+  "condition": "worn",
+  "details": {
+   "author": "Mixed"
+  },
+  "price": 900,
+  "postage": 450,
+  "state": "live",
+  "daysAgo": 12
+ },
+ {
+  "photo": "vinyl",
+  "seller": "tomas",
+  "title": "A crate of records",
+  "description": "About forty, jazz and fado. Not all perfect, all played with love.",
+  "category": "books",
+  "condition": "good",
+  "details": {
+   "author": "Mixed"
+  },
+  "price": 16000,
+  "postage": 1400,
+  "state": "live",
+  "daysAgo": 13
+ },
+ {
+  "photo": "oud",
+  "seller": "youssef",
+  "title": "عود دمشقي",
+  "description": "صوته عميق. الوجه أُصلح قبل سنتين عند صانع معروف. الحقيبة معه.",
+  "category": "books",
+  "condition": "good",
+  "details": {},
+  "price": 21000,
+  "postage": 2000,
+  "state": "live",
+  "daysAgo": 14
+ },
+ {
+  "photo": "wooden-train",
+  "seller": "salma",
+  "title": "Wooden train with four wagons",
+  "description": "Two children have tested it well. No splinters.",
+  "category": "kids",
+  "condition": "good",
+  "details": {
+   "age": "2 to 5"
+  },
+  "price": 1500,
+  "postage": 450,
+  "state": "live",
+  "daysAgo": 15
+ }
+]

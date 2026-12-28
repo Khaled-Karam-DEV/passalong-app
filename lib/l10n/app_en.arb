@@ -1,0 +1,949 @@
+{
+  "@@locale": "en",
+  "appTitle": "Passalong",
+  "startHeadline": "Things with a story, from people near you",
+  "navLookAround": "Look around",
+  "navPutUp": "Put up",
+  "navMine": "Mine",
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "remove": "Remove",
+  "loading": "Loading",
+  "offlineFrom": "You are offline. This is from {time}",
+  "@offlineFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "formerMember": "Former member",
+  "searchHint": "Search things",
+  "searchClear": "Clear search",
+  "allCategories": "All",
+  "filters": "Filters",
+  "sortBy": "Order by",
+  "sortNewest": "Newest",
+  "sortCheap": "Lowest price",
+  "sortDear": "Highest price",
+  "priceFrom": "Price from",
+  "priceTo": "Price to",
+  "showResults": "Show results",
+  "similarNotice": "Similar things. Nothing fits exactly",
+  "searchEmpty": "Nothing found",
+  "clearFilters": "Clear filters",
+  "noItemsYet": "Nothing here yet",
+  "tagPrice": "Price {price}",
+  "@tagPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPriceBefore": "Price {price}, before {oldPrice}",
+  "@tagPriceBefore": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "oldPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "tagOwners": "Owners: {owners}",
+  "@tagOwners": {
+    "placeholders": {
+      "owners": {
+        "type": "String"
+      }
+    }
+  },
+  "noPriceYet": "No price",
+  "photoCounter": "{current} of {total}",
+  "@photoCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "handOverIn": "Hand over in {town}",
+  "@handOverIn": {
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "postageAmount": "Postage {amount}",
+  "@postageAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerHeading": "Seller",
+  "detailsHeading": "Details",
+  "ownersHeading": "Passed along by",
+  "changeItem": "Change",
+  "takeDown": "Take down",
+  "putItUp": "Put it up",
+  "removeItem": "Remove for good",
+  "removeConfirm": "Take this item away for good",
+  "itemGone": "This one is gone",
+  "othersLikeIt": "Others like it",
+  "conditionNew": "New",
+  "conditionLikeNew": "Like new",
+  "conditionGood": "Good",
+  "conditionWorn": "Worn",
+  "conditionForParts": "For parts",
+  "stateLive": "Live",
+  "stateDraft": "Draft",
+  "stateReserved": "Reserved",
+  "stateSold": "Sold",
+  "stateRemoved": "Removed",
+  "stateHidden": "Hidden",
+  "putUpHeading": "Put something up",
+  "editItemHeading": "Change item",
+  "photosHeading": "Photos",
+  "takePhoto": "Camera",
+  "pickGallery": "Gallery",
+  "coverPhoto": "Cover",
+  "reorderPhoto": "Reorder photo",
+  "photoOptions": "Photo options",
+  "makeCover": "Make cover",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "photoUploading": "Sending {percent}%",
+  "@photoUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "photoCount": "{count, plural, zero{{count} photos} one{{count} photo} two{{count} photos} few{{count} photos} many{{count} photos} other{{count} photos}}",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldTitle": "Title",
+  "fieldCategory": "Category",
+  "chooseCategory": "Choose a category",
+  "fieldCondition": "Condition",
+  "fieldPrice": "Price ({currency})",
+  "@fieldPrice": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldPostage": "Postage ({currency})",
+  "@fieldPostage": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDescription": "Description",
+  "saving": "Saving",
+  "saved": "Saved",
+  "notSavedRetrying": "Not saved, trying again",
+  "versionOldNotice": "Changed somewhere else. Load the latest version first",
+  "loadLatest": "Load latest",
+  "saveChanges": "Save changes",
+  "signInToPutUp": "Sign in to put something up",
+  "myItemsHeading": "Your things",
+  "itemCount": "{count, plural, zero{{count} things} one{{count} thing} two{{count} things} few{{count} things} many{{count} things} other{{count} things}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMyItemsInState": "None here right now",
+  "settingsHeading": "Settings",
+  "fieldName": "Name",
+  "fieldTown": "Town",
+  "saveProfile": "Save",
+  "languageHeading": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "themeHeading": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "signOut": "Sign out",
+  "signInPromptMine": "Sign in to see your things and put new ones up",
+  "signIn": "Sign in",
+  "join": "Join",
+  "fieldEmail": "Email",
+  "fieldPassword": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "demoHeading": "Try it as",
+  "demoPersonButton": "{name}, {town}",
+  "@demoPersonButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "problemUnavailable": "Could not reach the server",
+  "problemWrongPassword": "Email or password is not right",
+  "problemTooMany": "Too many tries. Wait {seconds, plural, zero{{seconds} seconds} one{{seconds} second} two{{seconds} seconds} few{{seconds} seconds} many{{seconds} seconds} other{{seconds} seconds}}",
+  "@problemTooMany": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "problemNotSignedIn": "Sign in again to continue",
+  "problemNotAllowed": "You cannot do that",
+  "problemNotFound": "Could not find that",
+  "problemWrongState": "This item cannot be changed right now",
+  "problemPhotoBad": "That picture did not work. Try another",
+  "problemInvalid": "Check the marked fields",
+  "problemGeneric": "Something went wrong. Try again",
+  "errMissing": "Needed",
+  "errTooLong": "Too long",
+  "errTooShort": "Too short",
+  "errTooSmall": "Too small",
+  "errTooLarge": "Too large",
+  "errFormat": "Not valid",
+  "errTaken": "Already used",
+  "errUnknown": "Choose another",
+  "buyBuy": "Buy it for ⁨{amount}⁩",
+  "@buyBuy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "buySayPrice": "Say a price",
+  "buyAsk": "Ask something",
+  "buyInAll": "⁨{amount}⁩ in all, with postage and ⁨{fee}⁩ for Passalong",
+  "@buyInAll": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "buyInAllHand": "⁨{amount}⁩ in all, with ⁨{fee}⁩ for Passalong. You meet to hand it over",
+  "@buyInAllHand": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "buyHeld": "Your money is held until you say it is right",
+  "buyPriceLabel": "Your price",
+  "buyPriceBetween": "From ⁨{low}⁩ to ⁨{high}⁩",
+  "@buyPriceBetween": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "buySendPrice": "Send it",
+  "buyNever": "Leave it",
+  "talkWith": "With ⁨{name}⁩",
+  "@talkWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "talkEmpty": "Ask something. Is it still there? Does it work?",
+  "talkSay": "Say something",
+  "talkSend": "Send",
+  "talkSending": "Sending",
+  "talkNotSent": "Not sent",
+  "talkClosed": "⁨{name}⁩ closed the account. You can still read this",
+  "@talkClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "talkSeeOrder": "See the order",
+  "talkYouWrote": "You: ⁨{text}⁩",
+  "@talkYouWrote": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "talkLastOffer": "An offer",
+  "talkLastOrder": "News about the order",
+  "talkUnread": "{count} not read",
+  "@talkUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "talkListEmpty": "No talks yet. Find something and ask about it",
+  "talkLineBegan": "Reserved. Waiting for the payment",
+  "talkLinePaid": "Paid. The money is held",
+  "talkLineSent": "On its way",
+  "talkLineDone": "It is right. The seller is paid",
+  "talkLineProblem": "Something is wrong with it",
+  "talkLineSettled": "The problem is settled",
+  "talkLineCancelled": "The order ended. The item is free again",
+  "talkLineRefunded": "The money went back",
+  "offerYours": "You say ⁨{amount}⁩",
+  "@offerYours": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offerTheirs": "⁨{name}⁩ says ⁨{amount}⁩",
+  "@offerTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offerTake": "Take it",
+  "offerAnother": "Say another price",
+  "offerNoThanks": "No, thanks",
+  "offerBack": "Take it back",
+  "offerUntil": "Good until ⁨{when}⁩",
+  "@offerUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "offerStateOpen": "Open",
+  "offerStateAccepted": "Taken",
+  "offerStateDeclined": "No, thanks",
+  "offerStateWithdrawn": "Taken back",
+  "offerStateCountered": "Answered with another price",
+  "offerStateExpired": "Too late",
+  "offerStateLapsed": "No longer open",
+  "orderTitle": "Order",
+  "orderWith": "With ⁨{name}⁩",
+  "@orderWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepsLabel": "Where it is",
+  "orderStepReserved": "Reserved",
+  "orderStepPaid": "Paid",
+  "orderStepSent": "On its way",
+  "orderStepRight": "It is right",
+  "orderStepDone": "done",
+  "orderNowToPayBuying": "It is yours until ⁨{when}⁩. Pay to keep it",
+  "@orderNowToPayBuying": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowToPaySelling": "Waiting for ⁨{name}⁩ to pay",
+  "@orderNowToPaySelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowHeldBuying": "Paid. Now it is up to ⁨{name}⁩ to send it",
+  "@orderNowHeldBuying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowHeldSelling": "⁨{name}⁩ paid. Send it by ⁨{when}⁩",
+  "@orderNowHeldSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowSentBuying": "On its way. Tell us when it is right",
+  "orderNowSentSelling": "Sent. The money is held until ⁨{name}⁩ says it is right",
+  "@orderNowSentSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowProblemBuying": "You said something is wrong. Our staff looks at it",
+  "orderNowProblemSelling": "Something is wrong. Our staff looks at it",
+  "orderNowDoneBuying": "It is yours. ⁨{name}⁩ is paid",
+  "@orderNowDoneBuying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowDoneSelling": "Done. ⁨{amount}⁩ is in your wallet",
+  "@orderNowDoneSelling": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowRefundedBuying": "Your money went back to you",
+  "orderNowRefundedSelling": "The money went back to ⁨{name}⁩. The item is a draft again",
+  "@orderNowRefundedSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowCancelled": "This order ended. Nothing was paid",
+  "orderNowCancelledPaidBuying": "This order ended. Your money went back to you",
+  "orderNowCancelledPaidSelling": "This order ended. The money went back to ⁨{name}⁩",
+  "@orderNowCancelledPaidSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSettles": "If nobody says anything, it counts as right on ⁨{when}⁩",
+  "@orderSettles": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPay": "Pay ⁨{amount}⁩",
+  "@orderPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancel": "End the order",
+  "orderCancelSure": "End it for good?",
+  "orderRight": "It is right",
+  "orderRightSure": "Then ⁨{name}⁩ gets the money. Sure?",
+  "@orderRightSure": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTracking": "Parcel number",
+  "orderTrackingHelp": "Leave it empty when you handed it over yourself",
+  "orderSent": "I sent it",
+  "orderPrice": "Price",
+  "orderPostage": "Postage",
+  "orderFee": "For Passalong",
+  "orderTotal": "In all",
+  "orderBack": "Went back",
+  "orderYouGet": "You get",
+  "orderMoneyHeading": "The money",
+  "orderAddressHeading": "Send it to",
+  "orderAddressMine": "It goes to",
+  "orderStoryHeading": "What happened",
+  "orderTalk": "Talk to ⁨{name}⁩",
+  "@orderTalk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTrackingIs": "Parcel number ⁨{text}⁩",
+  "@orderTrackingIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "orderEventBegan": "Reserved",
+  "orderEventPaid": "Paid",
+  "orderEventCardRefused": "The card was refused",
+  "orderEventSent": "Sent",
+  "orderEventDone": "It is right",
+  "orderEventProblem": "Something was wrong",
+  "orderEventSettledProblem": "The problem was settled",
+  "orderEventCancelled": "Ended",
+  "orderEventRefunded": "The money went back",
+  "orderStateToPay": "To pay",
+  "orderStateHeld": "Paid",
+  "orderStateSent": "On its way",
+  "orderStateProblem": "Something is wrong",
+  "orderStateDone": "Done",
+  "orderStateCancelled": "Ended",
+  "orderStateRefunded": "Money went back",
+  "orderListTitle": "Orders",
+  "orderBuying": "You buy",
+  "orderSelling": "You sell",
+  "orderListEmpty": "No orders yet",
+  "orderHandOverHeading": "Hand it over",
+  "orderHandedOver": "I handed it over",
+  "payTitle": "Pay",
+  "payDemo": "Demo payment. No money moves",
+  "payAddressHeading": "Where should it go?",
+  "payName": "Name",
+  "payStreet": "Street and number",
+  "payTown": "Town",
+  "payPostcode": "Postcode, if you have one",
+  "payCountry": "Country",
+  "payFill": "Fill in an invented address",
+  "payRefuse": "Pretend the card is refused",
+  "payMissing": "Please fill this in",
+  "payGone": "This order can no longer be paid",
+  "payUntil": "It is yours until ⁨{when}⁩",
+  "@payUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "payHandOver": "You meet to hand it over. Say in the talk when and where",
+  "walletTitle": "Wallet",
+  "walletFree": "Yours",
+  "walletHeld": "Held",
+  "walletHeldHelp": "From orders that are paid and not done",
+  "walletEmpty": "Nothing here yet. Sell something",
+  "walletLinesHeading": "What came and went",
+  "walletSettle": "Sold",
+  "walletPayout": "Paid out",
+  "walletPayoutHeading": "Pay it out",
+  "walletPayoutDemo": "Demo. It is written down, but no money moves",
+  "walletPayoutAmount": "How much",
+  "walletPayoutAll": "All of it",
+  "walletPayoutSend": "Pay out",
+  "walletPayoutDone": "⁨{amount}⁩ is written down as paid out",
+  "@walletPayoutDone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "newsTitle": "News",
+  "newsEmpty": "Nothing new yet",
+  "newsUnseen": "New",
+  "newsOfferMade": "⁨{name}⁩ says ⁨{amount}⁩ for ⁨{item}⁩",
+  "@newsOfferMade": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOfferAccepted": "⁨{name}⁩ takes your ⁨{amount}⁩ for ⁨{item}⁩",
+  "@newsOfferAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOfferDeclined": "⁨{name}⁩ says no, thanks. ⁨{item}⁩",
+  "@newsOfferDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOfferCountered": "⁨{name}⁩ says ⁨{amount}⁩ instead. ⁨{item}⁩",
+  "@newsOfferCountered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderBegan": "⁨{name}⁩ wants to buy ⁨{item}⁩",
+  "@newsOrderBegan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderPaid": "⁨{item}⁩ is paid. Send it",
+  "@newsOrderPaid": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderSent": "⁨{item}⁩ is on its way",
+  "@newsOrderSent": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderDone": "⁨{item}⁩ is done. The seller is paid",
+  "@newsOrderDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderCancelled": "The order for ⁨{item}⁩ ended",
+  "@newsOrderCancelled": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderProblem": "Something is wrong with ⁨{item}⁩",
+  "@newsOrderProblem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsOrderRefunded": "The money for ⁨{item}⁩ went back",
+  "@newsOrderRefunded": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "navTalks": "Talks",
+  "myOrders": "Orders",
+  "myWallet": "Wallet",
+  "myNews": "News",
+  "problemOfferTooLow": "That is too low",
+  "problemCardRefused": "The card was refused. You were not charged",
+  "problemTooLittleMoney": "There is less money in your wallet",
+  "problemOwnItem": "This is your own item",
+  "talkWaits": "Waits for a signal",
+  "talkLetGo": "Let it go",
+  "talkOlder": "Older messages",
+  "talksOlder": "Older ones",
+  "talksSignIn": "Sign in to talk with people",
+  "countNew": "{count} new",
+  "@countNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sure": "Yes",
+  "troubleStart": "Something is wrong",
+  "troubleStartHelp": "Tell us before you say it is right. The money stays held until this is settled",
+  "troubleQuestion": "What is wrong?",
+  "troubleNotReceived": "It never came",
+  "troubleNotAsDescribed": "It is not what the page says",
+  "troubleDamaged": "It came broken",
+  "reasonFake": "It is a copy",
+  "troubleWords": "What do you see?",
+  "wordsMissing": "Write a few words",
+  "chooseOne": "Choose one",
+  "sendIt": "Send it",
+  "troubleHeading": "What is wrong",
+  "troubleAddPhoto": "Add a photo",
+  "troublePhotoHelp": "Up to four. Only the two of you and our staff see them",
+  "troublePhoto": "Photo {number} of the problem",
+  "@troublePhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleWithdrawn": "The buyer said it is right after all",
+  "decidedPay": "Our staff decided: the seller gets the money",
+  "decidedPart": "Our staff decided: ⁨{amount}⁩ goes back to the buyer",
+  "@decidedPart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "decidedAll": "Our staff decided: all the money goes back to the buyer",
+  "reviewHeading": "How was it with ⁨{name}⁩?",
+  "@reviewHeading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWords": "A few words, if you like",
+  "reviewBlind": "⁨{name}⁩ reads this when both of you have written, or after ⁨{when}⁩",
+  "@reviewBlind": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSend": "Send the review",
+  "reviewMine": "You wrote",
+  "reviewTheirs": "⁨{name}⁩ wrote",
+  "@reviewTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWaiting": "⁨{name}⁩ sees this when both of you have written, or after ⁨{when}⁩",
+  "@reviewWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsHeading": "What others say",
+  "reviewsNone": "No reviews yet",
+  "reportStart": "Report this page",
+  "reportQuestion": "What is wrong with it?",
+  "reportNotAllowed": "It may not be sold",
+  "reportWrongWords": "The page is not true",
+  "reportRude": "It is rude",
+  "reportOther": "Something else",
+  "reportDone": "Thank you. Our staff looks at it",
+  "closeHeading": "Close the account",
+  "closeBody": "Your items go away. Your name, email and addresses are erased. What you wrote to others stays, without your name",
+  "closeDemo": "This is a person of the demo without a password, so it cannot be closed",
+  "closeStart": "Close it",
+  "closePassword": "Your password",
+  "closeSend": "Close it for good",
+  "closeSure": "This cannot be taken back. Close it?",
+  "newsReviewWritten": "⁨{name}⁩ wrote a review about ⁨{item}⁩",
+  "@newsReviewWritten": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "newsItemHidden": "Our staff took ⁨{item}⁩ away",
+  "@newsItemHidden": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "problemOpenOrders": "You still have an order that is not finished",
+  "problemMoneyLeft": "There is still money in your wallet. Send it to yourself first",
+  "orderRightAfterAll": "It is right after all",
+  "starsOf": "{stars, plural, one{{stars} star out of 5} other{{stars} stars out of 5}}",
+  "@starsOf": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsAverage": "{count, plural, one{⁨{average}⁩ of 5 stars, from {count} person} other{⁨{average}⁩ of 5 stars, from {count} people}}",
+  "@reviewsAverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewByBuyer": "⁨{name}⁩ bought something, ⁨{when}⁩",
+  "@reviewByBuyer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBySeller": "⁨{name}⁩ sold something, ⁨{when}⁩",
+  "@reviewBySeller": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "savedSave": "Save",
+  "savedHelp": "You hear of it when the price goes down",
+  "savedTitle": "Saved",
+  "savedEmpty": "Nothing saved yet. Save something, and you hear of it when its price goes down",
+  "orderPass": "Pass it along",
+  "orderPassHelp": "Done with it? Put it up again, and its tag keeps every stamp",
+  "newsPriceDown": "⁨{item}⁩ costs ⁨{amount}⁩ now",
+  "@newsPriceDown": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tagSomebody": "Somebody",
+  "problemPhotoDenied": "Turn on camera or photo access in your phone settings",
+  "problemPhotoTooLarge": "That photo is too large. Try a smaller one",
+  "putUpInvalidLeave": "Some prices are not valid, so your changes were not saved. Leave anyway?",
+  "putUpLeave": "Leave",
+  "itemPhotoLabel": "{title}, photo {current} of {total}",
+  "@itemPhotoLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersActive": "Filters, {count} active",
+  "@filtersActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoBar": "Demo. People, things and money are invented",
+  "demoOpen": "Try it",
+  "demoTitle": "The demo",
+  "demoIntro": "This is the whole shop inside one app. The people and things are invented, and no money moves",
+  "demoKept": "Everything you do stays on this device",
+  "demoKeptWeb": "Everything you do stays in this browser tab, until you reload it",
+  "demoStepsHeading": "A sale in five steps",
+  "demoStep1": "Go on as one of the two, open something and make an offer",
+  "demoStep2": "In the talk, go on as the seller and accept the offer",
+  "demoStep3": "Go on as the buyer again and pay",
+  "demoStep4": "As the seller, say that it is sent",
+  "demoStep5": "As the buyer, say that all is right. Now the seller has the money, and you can pass the thing on",
+  "demoClockHeading": "Time",
+  "demoClockHelp": "Some things happen by themselves: an unpaid order ends after 30 minutes, an offer after 2 days, and 7 days after sending the seller is paid",
+  "demoDayLater": "Let one day pass",
+  "demoDayPassed": "One day has passed",
+  "demoAgain": "Begin again",
+  "demoAgainSure": "Everything you did in the demo will be gone",
+  "demoAgainYes": "Start the demo again",
+  "demoShort": "Demo",
+  "demoGoOnAs": "Go on as {name}",
+  "demoDecideHelp": "In a real shop the staff would read both sides now. Here you decide",
+  "demoDecideBuyer": "Give the money back",
+  "demoDecideSeller": "Pay the seller",
+  "@demoGoOnAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

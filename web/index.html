@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>Passalong: second-hand things with a story</title>
+  <meta name="description" content="Buy and sell second-hand. Every tag keeps the names of the people before you. A demo that runs in your browser, with invented people and no real money.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Passalong: second-hand things with a story">
+  <meta property="og:description" content="Buy and sell second-hand. A demo that runs in your browser, with invented people and no real money.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F8F7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141615">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Passalong">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: #F7F8F7; color: #4B534F; }
+    #waiting {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 12px; padding: 24px; text-align: center;
+      font: 17px/1.5 system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #141615; color: #A6AEAA; }
+    }
+  </style>
+</head>
+<body>
+  <div id="waiting" role="status">
+    <img src="favicon.png" width="64" height="64" alt="">
+    <span>Passalong is opening</span>
+  </div>
+  <noscript>Passalong needs JavaScript to run in a browser.</noscript>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      document.getElementById('waiting').remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

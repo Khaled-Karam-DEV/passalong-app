@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Ink;
+
+import '../data/api.dart';
+import '../l10n/made/texts.dart';
+import 'look.dart';
+import 'problems.dart';
+import 'tokens.dart';
+
+/// A quiet surface with a hairline.
+class Sheet extends StatelessWidget {
+  const Sheet({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsetsDirectional.all(16),
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Look.of(context).ink;
+    final radius = BorderRadius.circular(Sizes.radius);
+    final box = Container(
+      constraints: onTap == null ? null : const BoxConstraints(minHeight: 56),
+      padding: padding,
+      decoration: BoxDecoration(
+        color: ink.card,
+        border: Border.all(color: ink.line),
+        borderRadius: radius,
+      ),
+      child: child,
+    );
+    return onTap == null
+        ? box
+        : Semantics(
+            button: true,
+            child: InkWell(onTap: onTap, borderRadius: radius, child: box),
+          );
+  }
+}
+
+class ProblemLine extends StatelessWidget {
+  const ProblemLine({super.key, required this.problem});
+
+  final ApiProblem? problem;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = problem;
+    if (shown == null) {
+      return const SizedBox.shrink();
+    }
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: 8),
+        child: Text(
+          problemText(shown, Texts.of(context)),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: Look.of(context).ink.bad),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round number of what is new. Its meaning is said by whoever shows it.
+class CountMark extends StatelessWidget {
+  const CountMark({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Look.of(context).ink;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: ink.stamp,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        count > 99 ? '99+' : '$count',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool> askSure(
+  BuildContext context, {
+  required String question,
+  required String yes,
+}) async {
+  final texts = Texts.of(context);
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) => AlertDialog(
+      content: Text(question),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(texts.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(yes),
+        ),
+      ],
+    ),
+  );
+  return answer ?? false;
+}
+
+Future<T?> openPage<T>(BuildContext context, Widget page) => Navigator.of(
+  context,
+).push<T>(MaterialPageRoute<T>(builder: (BuildContext context) => page));
+
+void openPageLater(BuildContext context, Widget page) =>
+    unawaited(openPage<void>(context, page));

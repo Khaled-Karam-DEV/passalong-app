@@ -1,0 +1,20 @@
+[
+ { "item": "Armchair from a shop window", "buyer": "tomas", "end": "done",
+   "buyerSays": { "stars": 5, "words": "Two people, one lift, no scratch." },
+   "sellerSays": { "stars": 5, "words": "Came on time with a blanket for it." } },
+ { "item": "Mustard reading chair", "buyer": "nadia", "end": "done",
+   "buyerSays": { "stars": 5, "words": "Honest about the stain. Best chair I ever had." },
+   "sellerSays": { "stars": 5, "words": "It went to a good home." } },
+ { "item": "teapot", "buyer": "lena", "end": "done",
+   "buyerSays": { "stars": 5, "words": "Packed like an egg. The blue is even nicer in daylight." },
+   "sellerSays": { "stars": 5, "words": "Paid at once and wrote kindly." } },
+ { "item": "silk-scarf", "buyer": "dina", "end": "done",
+   "buyerSays": { "stars": 4, "words": "وصل سريعاً. اللون أفتح قليلاً من الصورة" },
+   "sellerSays": { "stars": 5, "words": "" } },
+ { "item": "boots", "buyer": "grace", "end": "problem", "reason": "damaged",
+   "words": "The sole of the left boot is coming off at the heel. It was not in the description.",
+   "sellerWrites": "They were fine when I packed them. I can pay half of the repair." },
+ { "item": "rug", "reports": [
+     { "by": "pete", "reason": "fake", "words": "The pattern is printed, not woven. Look at the edge." },
+     { "by": "lena", "reason": "wrong_words", "words": "" } ] }
+]

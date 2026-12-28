@@ -1,0 +1,405 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart' hide Ink;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:market/market.dart' show Ledger, MemoryJournal;
+import 'package:passalong/app.dart';
+import 'package:passalong/data/choices.dart';
+import 'package:passalong/data/token_store.dart';
+import 'package:passalong/demo/demo.dart';
+import 'package:passalong/demo/demo_page.dart';
+import 'package:passalong/demo/file_journal.dart';
+import 'package:passalong/l10n/made/texts.dart';
+import 'package:passalong/pages/order_page.dart';
+import 'package:passalong/pages/start_page.dart';
+import 'package:passalong/pages/talk_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'test_fixtures.dart';
+
+/// The real files of the app, read at once: real waiting never ends in the
+/// time of a widget test.
+class _Files extends AssetBundle {
+  @override
+  Future<ByteData> load(String key) =>
+      Future<ByteData>.value(ByteData.sublistView(File(key).readAsBytesSync()));
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) =>
+      Future<String>.value(File(key).readAsStringSync());
+
+  @override
+  Future<T> loadStructuredData<T>(
+    String key,
+    Future<T> Function(String value) parser,
+  ) async => parser(await loadString(key));
+}
+
+class _Visit {
+  _Visit(this.tester, this.demo, this.tokens, this.journal, this.texts);
+
+  final WidgetTester tester;
+  final Demo demo;
+  final MemoryTokenStore tokens;
+  final MemoryJournal journal;
+  final Texts texts;
+
+  Future<void> back() async {
+    // The tooltip is in the language of the app, so look for the button.
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+  }
+
+  static Future<_Visit> begin(
+    WidgetTester tester, {
+    String language = 'en',
+    Size size = const Size(400, 900),
+    double letters = 1,
+    ThemeMode mode = ThemeMode.light,
+    MemoryJournal? journal,
+    MemoryTokenStore? tokens,
+  }) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = letters;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final kept = journal ?? MemoryJournal();
+    final store = tokens ?? MemoryTokenStore();
+    final demo = await Demo.open(
+      bundle: _Files(),
+      journal: kept,
+      tokens: store,
+    );
+    final choices = await Choices.load();
+    await choices.setLocale(Locale(language));
+    await choices.setThemeMode(mode);
+    addTearDown(choices.dispose);
+    await tester.pumpWidget(
+      App(
+        key: UniqueKey(),
+        choices: choices,
+        api: demo.api,
+        tokenStore: demo.tokens,
+        cache: MemoryCache(),
+        photoPicker: FakePhotoPicker(),
+        demo: demo,
+      ),
+    );
+    await tester.pumpAndSettle();
+    return _Visit(tester, demo, store, kept, lookupTexts(Locale(language)));
+  }
+
+  /// Closes the app, so that no timer is left.
+  Future<void> end() async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(Finder finder) async {
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+    await tester.tap(finder.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> say(String text) => press(find.text(text));
+
+  Future<void> be(String name) async {
+    await say(texts.demoOpen);
+    await press(find.textContaining(name));
+  }
+
+  Future<void> goOnAs(String name) =>
+      press(find.text(texts.demoGoOnAs('\u2068$name\u2069')));
+
+  Future<void> openThing(String title) async {
+    await tester.scrollUntilVisible(
+      find.textContaining(title),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(find.textContaining(title));
+  }
+}
+
+const String thing = 'Round rattan mirror';
+
+/// Omar offers 30, Nadia takes it, Omar pays. Ends on the order, as Omar.
+Future<void> _buyTheMirror(_Visit visit) async {
+  final texts = visit.texts;
+  await visit.be('Omar');
+  await visit.openThing(thing);
+  await visit.say(texts.buySayPrice);
+  await visit.tester.enterText(find.byType(TextField).first, '30');
+  await visit.say(texts.buySendPrice);
+  expect(find.byType(TalkPage), findsOneWidget);
+  await visit.goOnAs('Nadia Selim');
+  await visit.say(texts.offerTake);
+  await visit.goOnAs('Omar Haddad');
+  await visit.say(texts.talkSeeOrder);
+  expect(find.byType(OrderPage), findsOneWidget);
+  await visit.press(find.textContaining(_firstWords(texts)));
+  await visit.say(texts.payFill);
+  await visit.press(find.widgetWithText(FilledButton, _payLabel(visit)));
+}
+
+String _payLabel(_Visit visit) {
+  final button = visit.tester
+      .widgetList<FilledButton>(find.byType(FilledButton))
+      .last;
+  return (button.child! as Text).data!;
+}
+
+/// The words of the pay button before the amount.
+String _firstWords(Texts texts) => texts.orderPay('#').split('#').first.trim();
+
+void main() {
+  for (final language in const <String>['en', 'ar']) {
+    testWidgets('a whole sale inside the app ($language)', (tester) async {
+      final visit = await _Visit.begin(tester, language: language);
+      final texts = visit.texts;
+      expect(find.text(texts.demoBar), findsOneWidget);
+      await _buyTheMirror(visit);
+
+      final held = visit.demo.market.ledger.balances;
+      final hold = held.entries.where(
+        (one) => one.key.startsWith('hold:') && one.value > 0,
+      );
+      // The one of the start with a problem, and this one.
+      expect(hold, hasLength(2));
+
+      await visit.goOnAs('Nadia Selim');
+      await visit.say(texts.orderSent);
+      await visit.goOnAs('Omar Haddad');
+      // The same words also name a step above.
+      await visit.press(find.widgetWithText(FilledButton, texts.orderRight));
+      await visit.say(texts.sure);
+      expect(find.text(texts.orderPass), findsOneWidget);
+      expect(
+        visit.demo.market.ledger.balances.entries.where(
+          (one) => one.key.startsWith('hold:') && one.value > 0,
+        ),
+        hasLength(1),
+      );
+      expect(
+        visit.demo.market.ledger.transfers.last.lines.values,
+        containsAll(<int>[3000 + 900]),
+      );
+      expect(tester.takeException(), isNull);
+      await visit.end();
+    });
+
+    testWidgets('all of it fits 320 px with double letters ($language)', (
+      tester,
+    ) async {
+      final visit = await _Visit.begin(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        letters: 2,
+      );
+      final texts = visit.texts;
+      await visit.say(texts.demoOpen);
+      expect(find.byType(DemoPage), findsOneWidget);
+      await tester.fling(
+        find.byType(ListView).last,
+        const Offset(0, -3000),
+        3000,
+      );
+      await tester.pumpAndSettle();
+      await visit.back();
+      await tester.pumpAndSettle();
+      await visit.be('Omar');
+      await visit.openThing(thing);
+      await visit.say(texts.buyAsk);
+      expect(find.byType(TalkPage), findsOneWidget);
+      expect(
+        find.text(texts.demoGoOnAs('\u2068Nadia Selim\u2069')),
+        findsOneWidget,
+      );
+      await visit.end();
+    });
+  }
+
+  testWidgets('a problem is decided, and the money goes back', (tester) async {
+    final visit = await _Visit.begin(tester);
+    final texts = visit.texts;
+    await _buyTheMirror(visit);
+    await visit.goOnAs('Nadia Selim');
+    await visit.say(texts.orderSent);
+    await visit.goOnAs('Omar Haddad');
+    await visit.say(texts.troubleStart);
+    await visit.say(texts.reasonFake);
+    await tester.enterText(find.byType(TextField).first, 'It is plastic');
+    await visit.press(find.byType(FilledButton));
+    expect(find.text(texts.demoDecideHelp), findsOneWidget);
+    final before = visit.demo.market.ledger.balance(Ledger.outside);
+    await visit.say(texts.demoDecideBuyer);
+    expect(find.text(texts.decidedAll), findsOneWidget);
+    expect(find.text(texts.demoDecideHelp), findsNothing);
+    expect(
+      visit.demo.market.ledger.balance(Ledger.outside),
+      greaterThan(before),
+    );
+    await visit.end();
+  });
+
+  testWidgets('five days without sending give the money back', (tester) async {
+    final visit = await _Visit.begin(tester);
+    final texts = visit.texts;
+    await _buyTheMirror(visit);
+    for (var day = 0; day < 5; day++) {
+      expect(find.text(texts.orderCancel), findsNothing);
+      await visit.say(texts.demoDayLater);
+    }
+    expect(find.text(texts.demoDayLater), findsNothing);
+    expect(visit.demo.market.ledger.transfers.last.kind, 'refund');
+    await visit.end();
+  });
+
+  testWidgets('closed and opened again, everything is still there', (
+    tester,
+  ) async {
+    final first = await _Visit.begin(tester);
+    await _buyTheMirror(first);
+    await first.end();
+    await first.demo.market.written;
+    final again = await _Visit.begin(
+      tester,
+      journal: first.journal,
+      tokens: first.tokens,
+    );
+    expect(
+      again.demo.market.ledger.balances,
+      first.demo.market.ledger.balances,
+    );
+    await again.say(again.texts.navMine);
+    expect(find.text('Omar Haddad'), findsWidgets);
+    await again.end();
+  });
+
+  testWidgets('begun again, nobody is signed in and the thing is back', (
+    tester,
+  ) async {
+    final visit = await _Visit.begin(tester);
+    final texts = visit.texts;
+    await _buyTheMirror(visit);
+    await visit.back();
+    await tester.pumpAndSettle();
+    while (find.byType(StartPage).hitTestable().evaluate().isEmpty) {
+      await visit.back();
+      await tester.pumpAndSettle();
+    }
+    await visit.say(texts.demoOpen);
+    await tester.scrollUntilVisible(
+      find.text(texts.demoAgainYes),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await visit.say(texts.demoAgainYes);
+    // Asked first. The button of the question is on top.
+    await tester.tap(find.text(texts.demoAgainYes).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(DemoPage), findsNothing);
+    expect(await visit.tokens.read(), isNull);
+    await visit.say(texts.navMine);
+    expect(find.text(texts.signInPromptMine), findsOneWidget);
+    await visit.say(texts.navLookAround);
+    await visit.openThing(thing);
+    await visit.end();
+  });
+
+  testWidgets('a demo that is new forgets the old session', (tester) async {
+    final visit = await _Visit.begin(
+      tester,
+      tokens: MemoryTokenStore('of an earlier demo'),
+    );
+    expect(await visit.tokens.read(), isNull);
+    expect(find.text(visit.texts.fieldPassword), findsNothing);
+    expect(find.byType(StartPage), findsOneWidget);
+    await visit.end();
+  });
+
+  testWidgets('a wide window shows it as wide as a phone, in the middle', (
+    tester,
+  ) async {
+    final visit = await _Visit.begin(tester, size: const Size(1440, 900));
+    final page = tester.getRect(find.byType(StartPage));
+    expect(page.width, 560);
+    expect(page.center.dx, 720);
+    await visit.say(visit.texts.demoOpen);
+    expect(tester.getRect(find.byType(DemoPage)).width, 560);
+    await visit.end();
+  });
+
+  testWidgets('another address in the browser changes nothing', (tester) async {
+    final visit = await _Visit.begin(tester);
+    await tester.binding.handlePushRoute('/somewhere/else');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(StartPage), findsOneWidget);
+    await visit.end();
+  });
+
+  testWidgets('the demo pages can be used by everybody', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final mode in const <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
+      final visit = await _Visit.begin(
+        tester,
+        size: const Size(412, 2400),
+        mode: mode,
+      );
+      Future<void> check() async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+
+      await visit.say(visit.texts.demoOpen);
+      await check();
+      await visit.back();
+      await tester.pumpAndSettle();
+      await visit.be('Omar');
+      await visit.openThing(thing);
+      await visit.say(visit.texts.buyAsk);
+      await check();
+      await visit.end();
+    }
+    handle.dispose();
+  });
+
+  group('the journal in a file', () {
+    late Directory folder;
+    setUp(() => folder = Directory.systemTemp.createTempSync('demo_journal'));
+    tearDown(() => folder.deleteSync(recursive: true));
+    FileJournal open() => FileJournal(folder: () async => folder);
+
+    test('keeps lines in order, also strange ones', () async {
+      final journal = open();
+      expect(await journal.read(), isEmpty);
+      await journal.add('one');
+      await journal.add('{"body":"سلام \\n 🙂"}');
+      expect(await open().read(), <String>['one', '{"body":"سلام \\n 🙂"}']);
+      await journal.clear();
+      expect(await open().read(), isEmpty);
+    });
+
+    test('a torn last line does not swallow the next one', () async {
+      await open().add('one');
+      File(
+        '${folder.path}/demo_journal.txt',
+      ).writeAsBytesSync(<int>[0x7B, 0xD8], mode: FileMode.append);
+      final journal = open();
+      await journal.read();
+      await journal.add('three');
+      final lines = await open().read();
+      expect(lines, hasLength(3));
+      expect(lines.first, 'one');
+      expect(lines.last, 'three');
+    });
+  });
+}
