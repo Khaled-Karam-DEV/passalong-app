@@ -25,10 +25,16 @@ String orderSentence(Order order, String currency, Texts texts, Locale locale) {
       order.buying
           ? texts.orderNowToPayBuying(when(order.payBy))
           : texts.orderNowToPaySelling(other),
+    OrderState.held when order.handedOver =>
+      order.buying
+          ? texts.orderNowMeetBuying(other)
+          : texts.orderNowMeetSelling(other, when(order.sendBy)),
     OrderState.held =>
       order.buying
           ? texts.orderNowHeldBuying(other)
           : texts.orderNowHeldSelling(other, when(order.sendBy)),
+    OrderState.sent when order.handedOver =>
+      order.buying ? texts.orderNowMetBuying : texts.orderNowMetSelling(other),
     OrderState.sent =>
       order.buying
           ? texts.orderNowSentBuying
@@ -54,9 +60,10 @@ String orderSentence(Order order, String currency, Texts texts, Locale locale) {
   };
 }
 
-String orderStateText(OrderState state, Texts texts) => switch (state) {
+String orderStateText(Order order, Texts texts) => switch (order.state) {
   OrderState.toPay => texts.orderStateToPay,
   OrderState.held => texts.orderStateHeld,
+  OrderState.sent when order.handedOver => texts.orderStepHandedOver,
   OrderState.sent => texts.orderStateSent,
   OrderState.problem => texts.orderStateProblem,
   OrderState.done => texts.orderStateDone,
@@ -87,10 +94,11 @@ String? orderLine(String? kind, Texts texts) => switch (kind) {
   _ => null,
 };
 
-String? orderEventText(String kind, Texts texts) => switch (kind) {
+String? orderEventText(String kind, Order order, Texts texts) => switch (kind) {
   'began' => texts.orderEventBegan,
   'paid' => texts.orderEventPaid,
   'card_refused' => texts.orderEventCardRefused,
+  'sent' when order.handedOver => texts.orderStepHandedOver,
   'sent' => texts.orderEventSent,
   'done' => texts.orderEventDone,
   'problem' => texts.orderEventProblem,

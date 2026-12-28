@@ -321,7 +321,7 @@
   "talkListEmpty": "No talks yet. Find something and ask about it",
   "talkLineBegan": "Reserved. Waiting for the payment",
   "talkLinePaid": "Paid. The money is held",
-  "talkLineSent": "On its way",
+  "talkLineSent": "The seller passed it on",
   "talkLineDone": "It is right. The seller is paid",
   "talkLineProblem": "Something is wrong with it",
   "talkLineSettled": "The problem is settled",
@@ -415,6 +415,35 @@
       }
     }
   },
+  "orderNowMeetBuying": "Paid. Now meet ⁨{name}⁩ to get it",
+  "@orderNowMeetBuying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowMeetSelling": "⁨{name}⁩ paid. Hand it over by ⁨{when}⁩",
+  "@orderNowMeetSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNowMetBuying": "Handed over. Tell us when it is right",
+  "orderNowMetSelling": "Handed over. The money is held until ⁨{name}⁩ says it is right",
+  "@orderNowMetSelling": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepHandedOver": "Handed over",
   "orderNowSentBuying": "On its way. Tell us when it is right",
   "orderNowSentSelling": "Sent. The money is held until ⁨{name}⁩ says it is right",
   "@orderNowSentSelling": {
@@ -648,7 +677,7 @@
       }
     }
   },
-  "newsOrderPaid": "⁨{item}⁩ is paid. Send it",
+  "newsOrderPaid": "⁨{item}⁩ is paid. It is your turn",
   "@newsOrderPaid": {
     "placeholders": {
       "item": {
@@ -656,7 +685,7 @@
       }
     }
   },
-  "newsOrderSent": "⁨{item}⁩ is on its way",
+  "newsOrderSent": "The seller passed on ⁨{item}⁩",
   "@newsOrderSent": {
     "placeholders": {
       "item": {

@@ -5,7 +5,10 @@ import 'look.dart';
 
 /// Reserved, paid, on its way, right. The ones behind us are marked.
 class OrderSteps extends StatelessWidget {
-  const OrderSteps({super.key, required this.done});
+  const OrderSteps({super.key, required this.done, this.handedOver = false});
+
+  /// The two meet, so nothing is on its way.
+  final bool handedOver;
 
   final int done;
 
@@ -17,7 +20,7 @@ class OrderSteps extends StatelessWidget {
     final names = <String>[
       texts.orderStepReserved,
       texts.orderStepPaid,
-      texts.orderStepSent,
+      handedOver ? texts.orderStepHandedOver : texts.orderStepSent,
       texts.orderStepRight,
     ];
     return Semantics(

@@ -204,7 +204,7 @@ class _OrderPageState extends State<OrderPage> {
       const SizedBox(height: 16),
       if (order.state != OrderState.cancelled &&
           order.state != OrderState.refunded)
-        OrderSteps(done: order.stepsDone),
+        OrderSteps(done: order.stepsDone, handedOver: order.handedOver),
       if (order.state == OrderState.sent && settleBy != null) ...<Widget>[
         const SizedBox(height: 12),
         Text(texts.orderSettles(formatMoment(settleBy, locale)), style: quiet),
@@ -274,7 +274,7 @@ class _OrderPageState extends State<OrderPage> {
       Text(texts.orderStoryHeading, style: theme.textTheme.titleMedium),
       const SizedBox(height: 8),
       for (final event in order.events)
-        if (orderEventText(event.kind, texts) case final String line)
+        if (orderEventText(event.kind, order, texts) case final String line)
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
             child: Wrap(

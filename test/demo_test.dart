@@ -194,6 +194,29 @@ void main() {
       await visit.end();
     });
 
+    testWidgets('who meets sends nothing ($language)', (tester) async {
+      final visit = await _Visit.begin(tester, language: language);
+      final texts = visit.texts;
+      await visit.be('Omar');
+      await visit.openThing('Mustard armchair, 1960s');
+      await visit.press(find.byType(FilledButton).first);
+      await visit.press(find.widgetWithText(FilledButton, _payLabel(visit)));
+      expect(
+        find.text(texts.orderNowMeetBuying('Nadia Selim')),
+        findsOneWidget,
+      );
+      expect(find.text(texts.orderStepSent), findsNothing);
+      await visit.goOnAs('Nadia Selim');
+      await visit.say(texts.orderHandedOver);
+      expect(
+        find.text(texts.orderNowMetSelling('Omar Haddad')),
+        findsOneWidget,
+      );
+      expect(find.text(texts.orderStepSent), findsNothing);
+      expect(find.text(texts.orderEventSent), findsNothing);
+      await visit.end();
+    });
+
     testWidgets('all of it fits 320 px with double letters ($language)', (
       tester,
     ) async {

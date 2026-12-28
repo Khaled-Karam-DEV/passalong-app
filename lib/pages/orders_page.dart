@@ -83,7 +83,7 @@ class _OrdersPageState extends State<OrdersPage> {
             spacing: 12,
             children: <Widget>[
               Text(
-                orderStateText(order.state, texts),
+                orderStateText(order, texts),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: order.isOver ? ink.ink2 : ink.stamp,
                   fontWeight: FontWeight.w500,
