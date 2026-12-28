@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:passalong/data/choices.dart';
 import 'package:passalong/data/deals.dart';
 import 'package:passalong/data/models.dart';
+import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/l10n/made/texts_ar.dart';
 import 'package:passalong/pages/item_page.dart';
 import 'package:passalong/pages/mine_page.dart';
@@ -17,6 +18,8 @@ import 'package:passalong/pages/reason_page.dart';
 import 'package:passalong/pages/search_page.dart';
 import 'package:passalong/pages/sign_in_page.dart';
 import 'package:passalong/pages/talk_page.dart';
+import 'package:passalong/parts/category_details_fields.dart';
+import 'package:passalong/parts/look.dart';
 import 'package:passalong/parts/status_rows.dart';
 
 import 'deal_fixtures.dart';
@@ -363,6 +366,37 @@ void main() {
         );
       });
     }
+  });
+
+  testWidgets('a short detail does not count its letters', (tester) async {
+    const category = Category(
+      slug: 'home',
+      names: Names(en: 'Home', ar: 'البيت'),
+      details: <CategoryDetail>[
+        CategoryDetail(
+          key: 'material',
+          names: Names(en: 'Material', ar: 'الخامة'),
+          kind: DetailKind.text,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lightTheme(),
+        localizationsDelegates: Texts.localizationsDelegates,
+        supportedLocales: Texts.supportedLocales,
+        home: Scaffold(
+          body: CategoryDetailsFields(
+            category: category,
+            values: const <String, String>{},
+            fieldErrors: const <String, String>{},
+            onChanged: (_, _) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Material'), findsOneWidget);
+    expect(find.textContaining('/100'), findsNothing);
   });
 
   testWidgets('the search says what to do, before and after', (tester) async {

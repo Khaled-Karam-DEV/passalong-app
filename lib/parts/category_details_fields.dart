@@ -95,7 +95,11 @@ class CategoryDetailsFields extends StatelessWidget {
           ? const TextInputType.numberWithOptions(decimal: true)
           : TextInputType.text,
       maxLength: 100,
-      decoration: InputDecoration(labelText: label, errorText: error),
+      decoration: InputDecoration(
+        labelText: label,
+        errorText: error,
+        counterText: '',
+      ),
       onChanged: (String value) => onChanged(detail.key, value),
     );
   }
