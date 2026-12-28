@@ -215,6 +215,12 @@ void main() {
       );
       expect(find.text(texts.orderStepSent), findsNothing);
       expect(find.text(texts.orderEventSent), findsNothing);
+      expect(find.text(texts.payHandOver), findsOneWidget);
+      await visit.goOnAs('Omar Haddad');
+      await visit.press(find.widgetWithText(FilledButton, texts.orderRight));
+      await visit.say(texts.sure);
+      // It is over, so nobody is asked to meet any more.
+      expect(find.text(texts.payHandOver), findsNothing);
       await visit.end();
     });
 

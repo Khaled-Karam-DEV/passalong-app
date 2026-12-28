@@ -1,4 +1,4 @@
-// Generated from design/tokens.json by scripts/generate.mjs. Do not edit.
+// Colors, sizes and letters. Pages take them from here and nowhere else.
 import 'package:flutter/painting.dart';
 
 class Ink {

@@ -182,6 +182,7 @@ class _OrderPageState extends State<OrderPage> {
     final otherName = nameOf(order.other, texts);
     final settleBy = order.settleBy;
     final address = order.address;
+    final willMeet = order.handedOver && !order.isOver;
 
     return <Widget>[
       DemoTools(
@@ -240,9 +241,7 @@ class _OrderPageState extends State<OrderPage> {
       Text(texts.orderMoneyHeading, style: theme.textTheme.titleMedium),
       const SizedBox(height: 8),
       OrderSums(order: order, currency: currency),
-      if (address != null ||
-          order.tracking.isNotEmpty ||
-          order.handedOver) ...<Widget>[
+      if (address != null || order.tracking.isNotEmpty || willMeet) ...<Widget>[
         const SizedBox(height: 24),
         Text(
           order.handedOver
@@ -265,8 +264,7 @@ class _OrderPageState extends State<OrderPage> {
             ),
             style: theme.textTheme.bodyLarge,
           ),
-        if (order.handedOver)
-          Text(texts.payHandOver, style: theme.textTheme.bodyLarge),
+        if (willMeet) Text(texts.payHandOver, style: theme.textTheme.bodyLarge),
         if (order.tracking.isNotEmpty)
           Text(texts.orderTrackingIs(order.tracking), style: quiet),
       ],
