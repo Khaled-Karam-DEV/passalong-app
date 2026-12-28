@@ -164,11 +164,13 @@ bool isSecretFile(String file) => _secretFile.hasMatch(file);
 
 /// Says where and of which kind, never the secret itself.
 List<String> secretsIn(String file, List<int> bytes) {
-  if (bytes.take(8000).contains(0)) {
-    return const <String>[];
-  }
+  // No file is left out. A text in UTF-16 has a zero in every letter and looks
+  // like a picture, but without the zeros it can be read.
   final lines = const LineSplitter().convert(
-    utf8.decode(bytes, allowMalformed: true),
+    latin1.decode(<int>[
+      for (final byte in bytes)
+        if (byte != 0) byte,
+    ]),
   );
   return <String>[
     for (final (index, line) in lines.indexed)

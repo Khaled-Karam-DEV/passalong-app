@@ -25,6 +25,12 @@ void main() {
       expect(found, hasLength(1), reason: fake);
       expect(found.single, startsWith('lib/a.dart:2 looks like '));
       expect(found.single, isNot(contains(fake)));
+      final wide = <int>[
+        0xFF,
+        0xFE,
+        for (final unit in 'first line\n$fake\n'.codeUnits) ...<int>[unit, 0],
+      ];
+      expect(secretsIn('notes.txt', wide), hasLength(1), reason: 'UTF-16');
     }
     expect(
       secretsIn(
