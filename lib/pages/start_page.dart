@@ -10,6 +10,7 @@ import '../data/shop.dart';
 import '../demo/demo_bar.dart';
 import '../l10n/made/texts.dart';
 import '../parts/look.dart';
+import '../parts/top_choices.dart';
 import 'look_around_page.dart';
 import 'mine_page.dart';
 import 'put_up_page.dart';
@@ -135,6 +136,10 @@ class _StartPageState extends State<StartPage> {
                   LookAroundPage(
                     shop: widget.shop,
                     photoPicker: widget.photoPicker,
+                    top: TopChoices(
+                      session: widget.session,
+                      choices: widget.choices,
+                    ),
                   ),
                   PutUpPage(
                     shop: widget.shop,

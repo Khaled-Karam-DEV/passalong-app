@@ -15,6 +15,7 @@ import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/start_page.dart';
 import 'package:passalong/pages/talk_page.dart';
 import 'package:passalong/parts/stamp.dart';
+import 'package:passalong/parts/top_choices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_fixtures.dart';
@@ -401,6 +402,26 @@ void main() {
     // A stamp may spread its letters, but only those that are not joined.
     expect(spreadOf('SOLD', 1.4), 1.4);
     expect(spreadOf('مباع', 1.4), 0);
+  });
+
+  testWidgets('language and dark are on top of the first page', (tester) async {
+    final visit = await _Visit.begin(tester);
+    final start = tester.element(find.byType(StartPage));
+    expect(Theme.of(start).brightness, Brightness.light);
+    final english = visit.texts;
+    Finder onTop(String words) => find.descendant(
+      of: find.byType(TopChoices),
+      matching: find.text(words),
+    );
+    await visit.press(
+      find.byTooltip('${english.themeHeading}: ${english.themeDark}'),
+    );
+    expect(Theme.of(start).brightness, Brightness.dark);
+    await visit.press(onTop(english.languageArabic));
+    expect(Directionality.of(start), TextDirection.rtl);
+    await visit.press(onTop('English'));
+    expect(Directionality.of(start), TextDirection.ltr);
+    await visit.end();
   });
 
   testWidgets('another address in the browser changes nothing', (tester) async {

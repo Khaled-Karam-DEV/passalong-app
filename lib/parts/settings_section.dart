@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' hide Ink;
 
 import '../data/api.dart';
 import '../data/choices.dart';
+import '../data/language_switch.dart';
 import '../data/models.dart';
 import '../data/session.dart';
 import '../l10n/made/texts.dart';
@@ -32,8 +33,10 @@ class _SettingsSectionState extends State<SettingsSection> {
   bool _saving = false;
   bool _savedNotice = false;
   ApiProblem? _error;
-  Language? _wanted;
-  bool _telling = false;
+  late final LanguageSwitch _language = LanguageSwitch(
+    session: widget.session,
+    choices: widget.choices,
+  );
 
   @override
   void initState() {
@@ -55,7 +58,7 @@ class _SettingsSectionState extends State<SettingsSection> {
       _town.text = member.town;
       _savedNotice = false;
       _error = null;
-      _wanted = null;
+      _language.forget();
     } else if (member == null) {
       _syncedMemberId = null;
     }
@@ -99,37 +102,6 @@ class _SettingsSectionState extends State<SettingsSection> {
         _saving = false;
         _error = problem;
       });
-    }
-  }
-
-  /// One request at a time, so that the last choice is the one that stays.
-  Future<void> _setLanguage(Locale next) async {
-    _wanted = next.languageCode == 'ar' ? Language.ar : Language.en;
-    await widget.choices.setLocale(next);
-    if (_telling) {
-      return;
-    }
-    _telling = true;
-    try {
-      while (true) {
-        final member = widget.session.member;
-        final wanted = _wanted;
-        if (member == null || wanted == null || member.language == wanted) {
-          return;
-        }
-        await widget.session.changeMe(
-          name: member.name,
-          town: member.town,
-          language: wanted,
-        );
-        if (widget.session.member?.language != wanted) {
-          return;
-        }
-      }
-    } on Object {
-      // Local language is already switched.
-    } finally {
-      _telling = false;
     }
   }
 
@@ -197,12 +169,12 @@ class _SettingsSectionState extends State<SettingsSection> {
             ChoiceBox(
               label: texts.languageEnglish,
               selected: locale.languageCode == 'en',
-              onTap: () => unawaited(_setLanguage(const Locale('en'))),
+              onTap: () => unawaited(_language.to(const Locale('en'))),
             ),
             ChoiceBox(
               label: texts.languageArabic,
               selected: locale.languageCode == 'ar',
-              onTap: () => unawaited(_setLanguage(const Locale('ar'))),
+              onTap: () => unawaited(_language.to(const Locale('ar'))),
             ),
           ],
         ),

@@ -20,10 +20,14 @@ class LookAroundPage extends StatefulWidget {
     super.key,
     required this.shop,
     required this.photoPicker,
+    this.top,
   });
 
   final Shop shop;
   final PhotoPicker photoPicker;
+
+  /// Stands next to the name of the app.
+  final Widget? top;
 
   @override
   State<LookAroundPage> createState() => _LookAroundPageState();
@@ -122,7 +126,17 @@ class _LookAroundPageState extends State<LookAroundPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text(texts.appTitle, style: theme.textTheme.labelMedium),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              texts.appTitle,
+                              style: theme.textTheme.labelMedium,
+                            ),
+                          ),
+                          ?widget.top,
+                        ],
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         texts.startHeadline,
