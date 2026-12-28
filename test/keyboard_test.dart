@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/parts/filter_sheet.dart';
+import 'package:passalong/parts/focus_ring.dart';
 import 'package:passalong/parts/tag.dart';
+import 'package:passalong/parts/tokens.dart';
 
 import 'visit.dart';
 import 'walk.dart';
@@ -49,6 +51,17 @@ bool _hasOtherKeys(SemanticsNode node) =>
 /// The button or field that hears the keyboard now.
 Element? _focused() => FocusManager.instance.primaryFocus?.context as Element?;
 
+/// Where the line is drawn that shows what has the keyboard.
+Rect? _ring(WidgetTester tester) =>
+    (tester.widget<CustomPaint>(find.byKey(FocusRing.line)).foregroundPainter!
+            as RingPainter)
+        .at
+        .value;
+
+/// A field shows it itself, with its own border.
+bool _isField() =>
+    _focused()?.findAncestorWidgetOfExactType<EditableText>() != null;
+
 /// Tab, until the keyboard is on [finder].
 Future<void> _tabTo(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 60; i++) {
@@ -71,6 +84,65 @@ Future<void> _tabTo(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('a line shows what has the keyboard, and a finger needs none', (
+    tester,
+  ) async {
+    final visit = await Visit.begin(tester);
+    expect(_ring(tester), isNull);
+    await _tabTo(
+      tester,
+      find.ancestor(
+        of: find.textContaining(chair),
+        matching: find.byType(InkWell),
+      ),
+    );
+    final card = _ring(tester)!;
+    // It goes with the page. Here and there it ends where the page ends.
+    final list = Scrollable.of(_focused()!).position;
+    list.jumpTo(list.pixels + 40);
+    await tester.pumpAndSettle();
+    expect(_ring(tester)!.bottom, lessThanOrEqualTo(card.bottom));
+    expect(_ring(tester), isNot(card));
+    await visit.say(visit.texts.navMine);
+    expect(_ring(tester), isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_ring(tester), isNotNull);
+    await visit.end();
+  });
+
+  testWidgets('after the last button Tab brings the first one into view', (
+    tester,
+  ) async {
+    final visit = await Visit.begin(tester);
+    final search = find.ancestor(
+      of: find.text(visit.texts.searchHint),
+      matching: find.byType(InkWell),
+    );
+    await _tabTo(tester, search);
+    final list = Scrollable.of(_focused()!).position;
+    // Down over many things, and round to the top again.
+    for (var i = 0; i < 40 && list.pixels <= 300; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    expect(list.pixels, greaterThan(300));
+    await _tabTo(tester, search);
+    expect(search.hitTestable(), findsOneWidget);
+    expect(_ring(tester), isNotNull);
+    await visit.end();
+  });
+
+  test('the line is easy to see on everything it lies on', () {
+    for (final ink in const <Ink>[Ink.light, Ink.dark]) {
+      for (final below in <Color>[ink.page, ink.card, ink.raised]) {
+        final a = ink.stamp.computeLuminance() + 0.05;
+        final b = below.computeLuminance() + 0.05;
+        expect(a > b ? a / b : b / a, greaterThan(3));
+      }
+    }
+  });
+
   testWidgets('Tab reaches all that a finger can press, on every page', (
     tester,
   ) async {
@@ -87,6 +159,15 @@ void main() {
       for (var i = 0; i < wanted.length + 15; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
+        // Once more, for what had to be scrolled into view.
+        await tester.pump();
+        final node = FocusManager.instance.primaryFocus;
+        if (node != null && node is! FocusScopeNode && !_isField()) {
+          final ring = _ring(tester);
+          if (ring == null || !ring.contains(node.rect.center)) {
+            wrong.add('$page: nothing shows ${node.context?.widget}, $ring');
+          }
+        }
         for (final node in _pressable(tester)) {
           if (node.getSemanticsData().flagsCollection.isFocused ==
               Tristate.isTrue) {

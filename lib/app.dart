@@ -14,6 +14,7 @@ import 'l10n/made/texts.dart';
 import 'pages/start_page.dart';
 import 'parts/calm.dart';
 import 'parts/deals_scope.dart';
+import 'parts/focus_ring.dart';
 import 'parts/look.dart';
 import 'parts/phone_frame.dart';
 
@@ -131,7 +132,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             final app = DealsScope(
               deals: _deals,
               child: PhoneFrame(
-                child: Calm(changes: _changes, child: child!),
+                child: Calm(
+                  changes: _changes,
+                  child: FocusRing(child: child!),
+                ),
               ),
             );
             final demo = widget.demo;
