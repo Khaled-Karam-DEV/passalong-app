@@ -19,15 +19,17 @@ class Shown {
   Shown withNewest(RowPage<Message> page) {
     final fresh = page.rows.reversed.toList();
     final ids = fresh.map((Message m) => m.id).toSet();
-    if (!messages.any((Message m) => ids.contains(m.id))) {
+    // Only the place in the list says what is older: ids need not grow.
+    final meets = fresh.isEmpty
+        ? -1
+        : messages.indexWhere((Message m) => m.id == fresh.first.id);
+    if (meets < 0) {
       // More came than one page holds. Older ones load when asked for.
       return Shown(messages: fresh, next: page.next);
     }
     final older = messages
-        .where(
-          (Message m) =>
-              !ids.contains(m.id) && m.id.compareTo(fresh.first.id) < 0,
-        )
+        .take(meets)
+        .where((Message m) => !ids.contains(m.id))
         .toList();
     return Shown(
       messages: <Message>[...older, ...fresh],
