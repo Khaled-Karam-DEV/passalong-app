@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -21,6 +22,17 @@ class FullDisk extends MemoryJournal {
   Future<void> begin(String head) async => refuses(head)
       ? throw StateError('No space left')
       : await super.begin(head);
+}
+
+/// A disk that takes its time.
+class SlowDisk extends MemoryJournal {
+  Completer<void>? wait;
+
+  @override
+  Future<void> add(String line) async {
+    await wait?.future;
+    await super.add(line);
+  }
 }
 
 void main() {
@@ -142,6 +154,25 @@ void main() {
     expect(again.ledger.balances, desk.shop.ledger.balances);
     expect(again.ledger.balance(Ledger.hold(sale.id)), greaterThan(0));
     expect(again.answer(Call('GET', '/api/me', token: sale.buyer)).status, 200);
+  });
+
+  test('begun again while a line is on its way: the new ones stay', () async {
+    final disk = SlowDisk();
+    final clock = TestClock();
+    final desk = await Desk.open(journal: disk, clock: clock);
+    await desk.shop.written;
+    disk.wait = Completer<void>();
+    desk.signIn('seller');
+    await pumpEventQueue();
+    final begun = desk.shop.beginAgain('fresh');
+    final buyer = desk.signIn('buyer');
+    disk.wait!.complete();
+    await begun;
+    await desk.shop.written;
+    // The new head, and the one who came after it.
+    expect(disk.lines, hasLength(2));
+    final again = await openShop(journal: disk, clock: clock);
+    expect(again.answer(Call('GET', '/api/me', token: buyer)).status, 200);
   });
 
   test('begun again on a full disk: never the new after the old', () async {

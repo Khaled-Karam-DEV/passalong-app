@@ -10,6 +10,7 @@ import 'package:passalong/pages/item_page.dart';
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/wallet_page.dart';
 import 'package:passalong/parts/deal_text.dart';
+import 'package:passalong/parts/order_sums.dart';
 
 import 'deal_fixtures.dart';
 import 'deal_pages_test.dart' show app, press, useTallWindow;
@@ -68,6 +69,34 @@ void main() {
         reason: text,
       );
     }
+  });
+
+  testWidgets('every line of the sums is its own', (tester) async {
+    useTallWindow(tester);
+    final server = FakeServer();
+    server.answers['GET /api/orders/$orderId'] = (_) =>
+        jsonOk(<String, Object?>{
+          ...orderJson(postage: 333),
+          'price': 4011,
+          'fee': 251,
+          'total': 4595,
+        });
+    final deals = await makeDeals(server);
+    addTearDown(() => endDeals(deals));
+    await tester.pumpWidget(
+      app(deals, OrderPage(deals: deals, orderId: orderId)),
+    );
+    await tester.pumpAndSettle();
+    final lines = tester.widgetList<SumLine>(find.byType(SumLine));
+    expect(
+      <String>[for (final line in lines) '${line.label} ${line.amount}'],
+      <String>[
+        r'Price $40.11',
+        r'Postage $3.33',
+        r'For Passalong $2.51',
+        r'In all $45.95',
+      ],
+    );
   });
 
   for (final (refunded, words) in const <(int, String)>[

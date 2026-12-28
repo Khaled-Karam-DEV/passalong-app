@@ -114,14 +114,17 @@ void main() {
       useTallWindow(tester);
       final server = FakeServer();
       final sent = <http.Request>[];
-      server.answers['GET /api/items/$itemId'] = (_) => jsonOk(
-        sampleItemMap(
-          mine: true,
-          version: 2,
-          title: 'Title from the other phone',
-          price: 9900,
-        ),
-      );
+      server.answers['GET /api/items/$itemId'] = (_) =>
+          jsonOk(<String, Object?>{
+            ...sampleItemMap(
+              mine: true,
+              version: 2,
+              title: 'Title from the other phone',
+              price: 9900,
+              postage: 555,
+            ),
+            'details': <String, Object?>{'material': 'steel', 'year': '2001'},
+          });
       server.answers['PUT /api/items/$itemId'] = (http.Request request) {
         sent.add(request);
         return sent.length == 1
@@ -154,11 +157,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.widgetWithText(TextField, '99'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '5.55'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '2001'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '1998'), findsNothing);
       expect(find.widgetWithText(TextField, 'My new words'), findsOneWidget);
 
       await press(tester, find.byType(FilledButton).last);
       expect(sent.last.body, contains('"title":"Title from the other phone"'));
       expect(sent.last.body, contains('"price":9900'));
+      expect(sent.last.body, contains('"postage":555'));
+      expect(sent.last.body, contains('"year":"2001"'));
       expect(sent.last.body, contains('"description":"My new words"'));
       expect(sent.last.body, contains('"version":2'));
     });
