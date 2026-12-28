@@ -35,6 +35,9 @@ class Walk {
   final Visit visit;
   int _key = 0;
 
+  /// How many pictures of 16 ms a page needed until it stood still.
+  final Map<String, int> pictures = <String, int>{};
+
   WidgetTester get _tester => visit.tester;
   StartPage get _start =>
       _tester.widget<StartPage>(find.byType(StartPage, skipOffstage: false));
@@ -183,7 +186,9 @@ class Walk {
           MaterialPageRoute<void>(builder: (BuildContext context) => page),
         ),
       );
-      await _tester.pumpAndSettle();
+      pictures[name] = await _tester.pumpAndSettle(
+        const Duration(milliseconds: 16),
+      );
       await look(name);
       if (then != null) {
         await then();
