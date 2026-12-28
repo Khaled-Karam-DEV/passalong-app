@@ -12,9 +12,11 @@ class DemoBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DemoScope.of(context) == null) {
+    final scope = DemoScope.of(context);
+    if (scope == null) {
       return const SizedBox.shrink();
     }
+    final market = scope.demo.market;
     final texts = Texts.of(context);
     final ink = Look.of(context).ink;
     return DecoratedBox(
@@ -24,17 +26,44 @@ class DemoBar extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: Text(
-                texts.demoBar,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    texts.demoBar,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => openPageLater(context, const DemoPage()),
+                  child: Text(texts.demoOpen),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: () => openPageLater(context, const DemoPage()),
-              child: Text(texts.demoOpen),
+            StreamBuilder<bool>(
+              stream: market.savesChanges,
+              initialData: market.saves,
+              builder: (BuildContext context, AsyncSnapshot<bool> saves) =>
+                  saves.data ?? true
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: 12,
+                        bottom: 12,
+                      ),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          texts.demoNotSaved,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(color: ink.bad),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),

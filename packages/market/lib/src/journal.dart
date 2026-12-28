@@ -1,9 +1,13 @@
 /// Remembers what people did in the demo, one line for each change. Played
 /// again from the first line, it makes the same shop.
+///
+/// A step that throws has changed nothing. The same step comes again later.
 abstract class Journal {
   Future<List<String>> read();
   Future<void> add(String line);
-  Future<void> clear();
+
+  /// Forgets every line, and [head] is the first of the new ones.
+  Future<void> begin(String head);
 }
 
 class MemoryJournal implements Journal {
@@ -16,5 +20,7 @@ class MemoryJournal implements Journal {
   Future<void> add(String line) async => lines.add(line);
 
   @override
-  Future<void> clear() async => lines.clear();
+  Future<void> begin(String head) async => lines
+    ..clear()
+    ..add(head);
 }

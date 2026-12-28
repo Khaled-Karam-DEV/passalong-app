@@ -67,6 +67,20 @@ class Market {
   _live = StreamController.broadcast(sync: true);
   Future<void> _writing = Future.value();
 
+  /// What is not written down yet: the first line of a new journal, and the
+  /// lines after it in their order.
+  String? _head;
+  final List<String> _lines = [];
+
+  /// False while this device refuses to write. What people do then still
+  /// counts, but it is gone if the app is closed before writing works again.
+  bool get saves => _saves;
+  bool _saves = true;
+  final StreamController<bool> _savesNow = StreamController.broadcast();
+
+  /// Speaks up when [saves] changes.
+  Stream<bool> get savesChanges => _savesNow.stream;
+
   /// True when the shop was opened as it was left, false when it is new.
   bool get goesOn => _goesOn;
   bool _goesOn = false;
@@ -89,16 +103,14 @@ class Market {
   Future<void> beginAgain(String seed) async {
     final ms = _clock().toUtc().millisecondsSinceEpoch;
     _begin(seed, DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
-    final head = jsonEncode({
+    _lines.clear();
+    _head = jsonEncode({
       'version': _version,
       'data': _data.mark,
       'seed': seed,
       'at': ms,
     });
-    _write(() async {
-      await _journal.clear();
-      await _journal.add(head);
-    });
+    _write();
     await _writing;
   }
 
@@ -155,10 +167,42 @@ class Market {
     return true;
   }
 
-  void _write(Future<void> Function() step) {
-    _writing = _writing.then((_) => step()).catchError((Object _) {
-      // A full disk does not stop the shop. It is only forgotten later.
+  /// Writes what waits, one after the other. A line that is refused stays the
+  /// first one: played again without it, the later ones would mean another shop.
+  void _write() {
+    _writing = _writing.then((_) async {
+      try {
+        while (true) {
+          // The shop can begin again while a line is on its way.
+          final head = _head;
+          final line = _lines.firstOrNull;
+          if (head != null) {
+            await _journal.begin(head);
+            if (identical(_head, head)) {
+              _head = null;
+            }
+          } else if (line != null) {
+            await _journal.add(line);
+            if (identical(_lines.firstOrNull, line)) {
+              _lines.removeAt(0);
+            }
+          } else {
+            break;
+          }
+        }
+        _tellSaves(true);
+      } on Object {
+        // A full disk does not stop the shop. The next request tries again.
+        _tellSaves(false);
+      }
     });
+  }
+
+  void _tellSaves(bool saves) {
+    if (_saves != saves) {
+      _saves = saves;
+      _savesNow.add(saves);
+    }
   }
 
   // Requests
@@ -168,17 +212,21 @@ class Market {
     final call = People.seal(raw, _salt);
     final at = now;
     if (call.changes) {
-      final line = jsonEncode({
-        'at': at.millisecondsSinceEpoch,
-        ...call.toJson(),
-      });
-      _write(() => _journal.add(line));
+      _lines.add(
+        jsonEncode({'at': at.millisecondsSinceEpoch, ...call.toJson()}),
+      );
+      _write();
     }
     return _handle(call, at);
   }
 
   /// Lets the clock do what is due, also when nobody asks.
-  void tick() => _deals.runClock(now);
+  void tick() {
+    _deals.runClock(now);
+    if (!_saves) {
+      _write();
+    }
+  }
 
   Answer _handle(Call call, DateTime at) {
     _deals.runClock(at.isBefore(_store.now) ? _store.now : at);

@@ -62,6 +62,8 @@
     }
   },
   "noPriceYet": "No price",
+  "photoBefore": "Previous photo",
+  "photoNext": "Next photo",
   "photoCounter": "{current} of {total}",
   "@photoCounter": {
     "placeholders": {
@@ -950,6 +952,7 @@
   "demoIntro": "This is the whole shop inside one app. The people and things are invented, and no money moves",
   "demoKept": "Everything you do stays on this device",
   "demoKeptWeb": "Everything you do stays in this browser tab, until you reload it",
+  "demoNotSaved": "This phone cannot save right now. What you do may be gone after you close the app. Free some space",
   "demoStepsHeading": "A sale in five steps",
   "demoStep1": "Go on as one of the two, open something and make an offer",
   "demoStep2": "In the talk, go on as the seller and accept the offer",

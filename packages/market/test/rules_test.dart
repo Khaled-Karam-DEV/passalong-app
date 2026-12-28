@@ -74,6 +74,50 @@ class Desk {
 
   Json order(String token, String id) => ask(token, 'GET', '/api/orders/$id');
 
+  String join(String name) =>
+      ask(
+            '',
+            'POST',
+            '/api/members',
+            body: {
+              'email': '$name@example.test',
+              'password': 'long enough 1',
+              'name': name,
+              'keep': 'token',
+            },
+            status: 201,
+          )['token']!
+          as String;
+
+  Answer upload(String token, String path) => shop.answer(
+    Call(
+      'POST',
+      path,
+      token: token,
+      key: 'key-number-${_key++}',
+      upload: Upload(lamp),
+    ),
+  );
+
+  /// A thing of [seller] that is for sale.
+  Json putUp(String seller, {required int price, int postage = 0}) {
+    final id = ask(
+      seller,
+      'POST',
+      '/api/items',
+      body: {
+        'title': 'Odd lamp',
+        'category': 'home',
+        'condition': 'good',
+        'price': price,
+        'postage': postage,
+      },
+      status: 201,
+    )['id'];
+    expect(upload(seller, '/api/items/$id/photos').status, 201);
+    return ask(seller, 'POST', '/api/items/$id/publish');
+  }
+
   /// Omar buys the mirror of Nadia and pays.
   ({String buyer, String seller, String id}) paidOrder() {
     final buyer = signIn('buyer');
@@ -320,25 +364,189 @@ void main() {
   test('strangers see no order, no talk and no photo of a problem', () async {
     final desk = await Desk.open();
     final deal = desk.paidOrder();
-    final other = desk.shop.answer(
-      const Call(
-        'POST',
-        '/api/members',
-        body: {
-          'email': 'x@example.test',
-          'password': 'long enough 1',
-          'name': 'X',
-          'keep': 'token',
-        },
-      ),
-    );
-    final token = (other.json! as Json)['token']! as String;
+    final token = desk.join('x');
     desk.ask(token, 'GET', '/api/orders/${deal.id}', status: 404);
     desk.ask(token, 'GET', '/api/orders/${deal.id}/trust', status: 404);
     desk.ask('nobody', 'GET', '/api/me/wallet', status: 401);
     final talks = desk.ask(deal.buyer, 'GET', '/api/me/talks')['talks'];
     final talk = (talks! as List<Object?>).first! as Json;
     desk.ask(token, 'GET', '/api/talks/${talk['id']}', status: 404);
+
+    final path = '/api/orders/${deal.id}';
+    desk.ask(deal.seller, 'POST', '$path/send', body: {'tracking': ''});
+    const wrong = {'reason': 'damaged', 'words': 'The glass is broken'};
+    // Only the buyer can say so, or a seller could hold the money back.
+    desk.ask(deal.seller, 'POST', '$path/problem', body: wrong, status: 409);
+    desk.ask(deal.buyer, 'POST', '$path/problem', body: wrong);
+    final up = desk.upload(deal.buyer, '$path/problem/photos');
+    final trouble = (up.json! as Json)['trouble']! as Json;
+    final photo = (trouble['photos']! as List<Object?>).single! as Json;
+    int look(String? who) => desk.shop
+        .answer(
+          Call('GET', '/api/trouble-photos/${photo['id']}/320', token: who),
+        )
+        .status;
+    expect(look(deal.buyer), 200);
+    expect(look(deal.seller), 200);
+    expect(look(token), 404);
+    expect(look(null), 401);
+  });
+
+  test('nobody leaves while an order is open', () async {
+    final desk = await Desk.open();
+    final seller = desk.join('seller');
+    final buyer = desk.join('buyer');
+    final item = desk.putUp(seller, price: 2000)['id'];
+    final id = desk.ask(
+      buyer,
+      'POST',
+      '/api/items/$item/orders',
+      status: 201,
+    )['id'];
+    const password = {'password': 'long enough 1'};
+    for (final who in [buyer, seller]) {
+      final no = desk.ask(
+        who,
+        'POST',
+        '/api/me/close',
+        body: password,
+        status: 409,
+      );
+      expect(no['code'], 'open_orders');
+    }
+    desk.ask(buyer, 'POST', '/api/orders/$id/cancel');
+    for (final who in [buyer, seller]) {
+      desk.ask(who, 'POST', '/api/me/close', body: password, status: 204);
+    }
+  });
+
+  test('an offer lapses with the price and with the postage', () async {
+    final desk = await Desk.open();
+    final seller = desk.join('seller');
+    final buyer = desk.join('buyer');
+    var item = desk.putUp(seller, price: 2000, postage: 100);
+    final path = '/api/items/${item['id']}';
+    for (final (change, state) in [
+      ({'description': 'Still the same lamp'}, 'open'),
+      ({'postage': 5000}, 'lapsed'),
+      ({'price': 2100}, 'lapsed'),
+    ]) {
+      final offer = desk.ask(
+        buyer,
+        'POST',
+        '$path/offers',
+        body: {'amount': 1500},
+        status: 201,
+      )['id'];
+      item = desk.ask(seller, 'PUT', path, body: {...item, ...change});
+      expect(
+        desk.ask(buyer, 'GET', '/api/offers/$offer')['state'],
+        state,
+        reason: '$change',
+      );
+      if (state == 'open') {
+        desk.ask(buyer, 'POST', '/api/offers/$offer/withdraw');
+      }
+    }
+  });
+
+  test('half of an odd price is rounded up', () async {
+    final desk = await Desk.open();
+    final item = desk.putUp(desk.join('seller'), price: 2001)['id'];
+    final buyer = desk.join('buyer');
+    final path = '/api/items/$item/offers';
+    final low = desk.ask(
+      buyer,
+      'POST',
+      path,
+      body: {'amount': 1000},
+      status: 422,
+    );
+    expect(low['code'], 'offer_too_low');
+    desk.ask(buyer, 'POST', path, body: {'amount': 1001}, status: 201);
+  });
+
+  test('an accepted offer waits 24 hours for the money', () async {
+    final desk = await Desk.open();
+    final seller = desk.join('seller');
+    final buyer = desk.join('buyer');
+    final item = desk.putUp(seller, price: 2000)['id'];
+    final offer = desk.ask(
+      buyer,
+      'POST',
+      '/api/items/$item/offers',
+      body: {'amount': 1500},
+      status: 201,
+    )['id'];
+    final id =
+        desk.ask(
+              seller,
+              'POST',
+              '/api/offers/$offer/accept',
+              status: 201,
+            )['id']!
+            as String;
+    desk.clock.pass(const Duration(hours: 23, minutes: 59, seconds: 59));
+    expect(desk.order(buyer, id)['state'], 'to_pay');
+    desk.clock.pass(const Duration(seconds: 1));
+    expect(desk.order(buyer, id)['state'], 'cancelled');
+  });
+
+  test('nobody keeps a thing by reserving it again and again', () async {
+    final desk = await Desk.open();
+    final buyer = desk.join('buyer');
+    final item = desk.putUp(desk.join('seller'), price: 2000)['id'];
+    final path = '/api/items/$item/orders';
+    for (var i = 0; i < 2; i++) {
+      final id = desk.ask(buyer, 'POST', path, status: 201)['id'];
+      desk.ask(buyer, 'POST', '/api/orders/$id/cancel');
+    }
+    desk.ask(buyer, 'POST', path, status: 429);
+    // Others can, and so can this one a day later.
+    final other = desk.join('other');
+    final id = desk.ask(other, 'POST', path, status: 201)['id'];
+    desk.ask(other, 'POST', '/api/orders/$id/cancel');
+    desk.clock.pass(const Duration(days: 1, seconds: 1));
+    desk.ask(buyer, 'POST', path, status: 201);
+  });
+
+  test('a card can be refused ten times for one order', () async {
+    final desk = await Desk.open();
+    final buyer = desk.join('buyer');
+    final item = desk.putUp(desk.join('seller'), price: 2000)['id'];
+    final id = desk.ask(
+      buyer,
+      'POST',
+      '/api/items/$item/orders',
+      status: 201,
+    )['id'];
+    final path = '/api/orders/$id/pay';
+    for (var i = 0; i < 10; i++) {
+      final no = desk.ask(
+        buyer,
+        'POST',
+        path,
+        body: {'card': 'refused'},
+        status: 402,
+      );
+      expect(no['code'], 'card_refused');
+    }
+    desk.ask(buyer, 'POST', path, body: {'card': 'good'}, status: 429);
+  });
+
+  test('time goes on after skipped days, and never back', () async {
+    final desk = await Desk.open();
+    final begun = desk.shop.now;
+    final buyer = desk.signIn('buyer');
+    desk.ask(buyer, 'POST', '/api/demo/skip', body: {'hours': 24}, status: 204);
+    expect(desk.shop.now, begun.add(const Duration(hours: 24)));
+    desk.clock.pass(const Duration(hours: 1));
+    expect(desk.shop.now, begun.add(const Duration(hours: 25)));
+    // The clock of the phone is set back.
+    desk.shop.tick();
+    desk.clock.pass(const Duration(days: -40));
+    desk.shop.tick();
+    expect(desk.shop.now, begun.add(const Duration(hours: 25)));
   });
 
   test('all pages of a long list together hold every row once', () async {

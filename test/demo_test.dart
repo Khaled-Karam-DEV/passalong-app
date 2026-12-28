@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart' hide Ink;
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:market/market.dart' show Ledger, MemoryJournal;
 import 'package:passalong/app.dart';
@@ -19,24 +18,6 @@ import 'package:passalong/parts/top_choices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_fixtures.dart';
-
-/// The real files of the app, read at once: real waiting never ends in the
-/// time of a widget test.
-class _Files extends AssetBundle {
-  @override
-  Future<ByteData> load(String key) =>
-      Future<ByteData>.value(ByteData.sublistView(File(key).readAsBytesSync()));
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) =>
-      Future<String>.value(File(key).readAsStringSync());
-
-  @override
-  Future<T> loadStructuredData<T>(
-    String key,
-    Future<T> Function(String value) parser,
-  ) async => parser(await loadString(key));
-}
 
 class _Visit {
   _Visit(this.tester, this.demo, this.tokens, this.journal, this.texts);
@@ -72,7 +53,7 @@ class _Visit {
     final kept = journal ?? MemoryJournal();
     final store = tokens ?? MemoryTokenStore();
     final demo = await Demo.open(
-      bundle: _Files(),
+      bundle: DiskFiles(),
       journal: kept,
       tokens: store,
     );
@@ -126,6 +107,15 @@ class _Visit {
     );
     await press(find.textContaining(title));
   }
+}
+
+class _FullPhone extends MemoryJournal {
+  bool isFull = false;
+
+  @override
+  Future<void> add(String line) async => isFull
+      ? throw const FileSystemException('No space left')
+      : await super.add(line);
 }
 
 const String thing = 'Round rattan mirror';
@@ -291,6 +281,29 @@ void main() {
     expect(visit.demo.market.ledger.transfers.last.kind, 'refund');
     await visit.end();
   });
+
+  for (final language in const <String>['en', 'ar']) {
+    testWidgets('a phone that cannot save says so ($language)', (tester) async {
+      final phone = _FullPhone();
+      final visit = await _Visit.begin(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        letters: 2,
+        journal: phone,
+      );
+      final words = find.text(visit.texts.demoNotSaved);
+      expect(words, findsNothing);
+      phone.isFull = true;
+      await visit.be('Omar');
+      expect(words, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      phone.isFull = false;
+      await visit.be('Omar');
+      expect(words, findsNothing);
+      await visit.end();
+    });
+  }
 
   testWidgets('closed and opened again, everything is still there', (
     tester,
@@ -493,8 +506,38 @@ void main() {
       await journal.add('one');
       await journal.add('{"body":"سلام \\n 🙂"}');
       expect(await open().read(), <String>['one', '{"body":"سلام \\n 🙂"}']);
-      await journal.clear();
-      expect(await open().read(), isEmpty);
+      await journal.begin('new');
+      await journal.add('two');
+      expect(await open().read(), <String>['new', 'two']);
+    });
+
+    test('half a line of a full disk is gone before the next try', () async {
+      final journal = open();
+      await journal.begin('head');
+      await journal.add('one');
+      final file = File('${folder.path}/demo_journal.txt');
+      // This is what a write leaves behind when the space ends in its middle.
+      file.writeAsStringSync('{"at":17', mode: FileMode.append);
+      await journal.add('two');
+      await journal.add('three');
+      expect(await open().read(), <String>['head', 'one', 'two', 'three']);
+    });
+
+    test('the old lines stay until the new beginning is written', () async {
+      final journal = open();
+      await journal.begin('head');
+      await journal.add('one');
+      // Something is in the way of the new file.
+      final wall = Directory('${folder.path}/demo_journal.txt.new')
+        ..createSync();
+      await expectLater(
+        journal.begin('fresh'),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(await open().read(), <String>['head', 'one']);
+      wall.deleteSync();
+      await journal.begin('fresh');
+      expect(await open().read(), <String>['fresh']);
     });
 
     test('a torn last line does not swallow the next one', () async {

@@ -1,13 +1,26 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:market/market.dart';
 import 'package:test/test.dart';
 
+import 'rules_test.dart' show Desk;
 import 'shop.dart';
 
+/// A disk that refuses what [refuses] says, for as long as it says so.
 class FullDisk extends MemoryJournal {
+  FullDisk(this.refuses);
+
+  bool Function(String line) refuses;
+
   @override
-  Future<void> add(String line) async => throw StateError('No space left');
+  Future<void> add(String line) async =>
+      refuses(line) ? throw StateError('No space left') : await super.add(line);
+
+  @override
+  Future<void> begin(String head) async => refuses(head)
+      ? throw StateError('No space left')
+      : await super.begin(head);
 }
 
 void main() {
@@ -76,10 +89,97 @@ void main() {
   });
 
   test('a full disk does not stop the shop', () async {
-    final shop = await openShop(journal: FullDisk());
+    final shop = await openShop(journal: FullDisk((_) => true));
+    expect(shop.saves, isFalse);
     expect(shop.answer(join('my secret word')).status, 201);
     await shop.written;
     expect(shop.answer(signIn('my secret word')).status, 201);
+  });
+
+  test('a refused line makes no hole: later ones wait behind it', () async {
+    final disk = FullDisk((line) => line.length > 100000);
+    final clock = TestClock();
+    final desk = await Desk.open(journal: disk, clock: clock);
+    final said = <bool>[];
+    desk.shop.savesChanges.listen(said.add);
+    final seller = desk.signIn('seller');
+    final item = desk.ask(
+      seller,
+      'POST',
+      '/api/items',
+      body: {'title': 'Lamp'},
+      status: 201,
+    )['id'];
+    await desk.shop.written;
+    expect(desk.shop.saves, isTrue);
+    final whole = disk.lines.length;
+
+    final big = Uint8List.fromList([...lamp, ...List.filled(200000, 7)]);
+    final photo = desk.shop.answer(
+      Call(
+        'POST',
+        '/api/items/$item/photos',
+        token: seller,
+        key: 'photo-key-1',
+        upload: Upload(big),
+      ),
+    );
+    expect(photo.status, 201);
+    final sale = desk.paidOrder();
+    await desk.shop.written;
+    expect(desk.shop.saves, isFalse);
+    // Closed now, the shop is as it was before the photo, and whole.
+    expect(disk.lines, hasLength(whole));
+
+    // There is space again, and the next thing that happens writes it all.
+    disk.refuses = (_) => false;
+    desk.shop.tick();
+    await desk.shop.written;
+    expect(desk.shop.saves, isTrue);
+    await pumpEventQueue();
+    expect(said, [false, true]);
+    final again = await openShop(journal: disk, clock: clock);
+    expect(again.ledger.balances, desk.shop.ledger.balances);
+    expect(again.ledger.balance(Ledger.hold(sale.id)), greaterThan(0));
+    expect(again.answer(Call('GET', '/api/me', token: sale.buyer)).status, 200);
+  });
+
+  test('begun again on a full disk: never the new after the old', () async {
+    final disk = FullDisk((_) => false);
+    final clock = TestClock();
+    final desk = await Desk.open(journal: disk, clock: clock);
+    desk.paidOrder();
+    await desk.shop.written;
+    final old = List.of(disk.lines);
+
+    disk.refuses = (_) => true;
+    await desk.shop.beginAgain('fresh');
+    desk.signIn('buyer');
+    await desk.shop.written;
+    expect(desk.shop.saves, isFalse);
+    expect(disk.lines, old);
+
+    disk.refuses = (_) => false;
+    desk.signIn('seller');
+    await desk.shop.written;
+    // The new head, and the two who came.
+    expect(disk.lines, hasLength(3));
+    final again = await openShop(journal: disk, clock: clock);
+    expect(again.goesOn, isTrue);
+    expect(again.ledger.balances, desk.shop.ledger.balances);
+  });
+
+  test('beginning again while lines are still on their way', () async {
+    final journal = MemoryJournal();
+    final clock = TestClock();
+    final desk = await Desk.open(journal: journal, clock: clock);
+    desk.paidOrder();
+    final fresh = desk.shop.beginAgain('fresh');
+    desk.signIn('buyer');
+    await fresh;
+    await desk.shop.written;
+    expect(journal.lines, hasLength(2));
+    expect(journal.lines.first, contains('fresh'));
   });
 
   test('beginning again forgets everybody', () async {
