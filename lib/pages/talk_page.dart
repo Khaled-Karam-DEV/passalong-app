@@ -10,6 +10,7 @@ import '../l10n/made/texts.dart';
 import '../parts/deal_start.dart';
 import '../parts/deal_text.dart';
 import '../parts/look.dart';
+import '../parts/own_direction.dart';
 import '../parts/problems.dart';
 import '../parts/small.dart';
 import '../parts/status_rows.dart';
@@ -126,7 +127,8 @@ class _TalkPageState extends State<TalkPage> with WidgetsBindingObserver {
           ),
           body: SafeArea(
             child: talk == null
-                ? Padding(
+                ? Container(
+                    alignment: AlignmentDirectional.topStart,
                     padding: const EdgeInsetsDirectional.all(16),
                     child: _talk.problem == null
                         ? Text(texts.loading, style: theme.textTheme.bodyMedium)
@@ -234,15 +236,20 @@ class _TalkPageState extends State<TalkPage> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Expanded(
-          child: TextField(
+          child: OwnDirection(
             controller: _text,
-            minLines: 1,
-            maxLines: 4,
-            maxLength: widget.deals.shop.rules.messageMax,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              hintText: texts.talkSay,
-              counterText: '',
+            builder: (direction, align) => TextField(
+              controller: _text,
+              textDirection: direction,
+              textAlign: align,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: widget.deals.shop.rules.messageMax,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: texts.talkSay,
+                counterText: '',
+              ),
             ),
           ),
         ),

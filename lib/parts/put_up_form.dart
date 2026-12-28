@@ -10,6 +10,7 @@ import 'category_details_fields.dart';
 import 'choice_box.dart';
 import 'format.dart';
 import 'look.dart';
+import 'own_direction.dart';
 import 'photo_strip.dart';
 import 'problems.dart';
 import 'put_up_widgets.dart';
@@ -184,16 +185,21 @@ class _PutUpFormState extends State<PutUpForm> {
         const SizedBox(height: 16),
         KeyedSubtree(
           key: widget.fieldKeys['title'],
-          child: TextField(
+          child: OwnDirection(
             controller: _title,
-            maxLength: rules.titleMax,
-            decoration: InputDecoration(
-              labelText: texts.fieldTitle,
-              errorText: fieldErrorText(errors['title'], texts),
-            ),
-            onChanged: (String v) => widget.controller.updateDraft(
-              widget.controller.draft.copyWith(title: v),
-              clearFieldError: 'title',
+            builder: (direction, align) => TextField(
+              controller: _title,
+              textDirection: direction,
+              textAlign: align,
+              maxLength: rules.titleMax,
+              decoration: InputDecoration(
+                labelText: texts.fieldTitle,
+                errorText: fieldErrorText(errors['title'], texts),
+              ),
+              onChanged: (String v) => widget.controller.updateDraft(
+                widget.controller.draft.copyWith(title: v),
+                clearFieldError: 'title',
+              ),
             ),
           ),
         ),
@@ -297,17 +303,22 @@ class _PutUpFormState extends State<PutUpForm> {
         const SizedBox(height: 12),
         KeyedSubtree(
           key: widget.fieldKeys['description'],
-          child: TextField(
+          child: OwnDirection(
             controller: _description,
-            maxLines: 4,
-            maxLength: rules.descriptionMax,
-            decoration: InputDecoration(
-              labelText: texts.fieldDescription,
-              errorText: fieldErrorText(errors['description'], texts),
-            ),
-            onChanged: (String v) => widget.controller.updateDraft(
-              widget.controller.draft.copyWith(description: v),
-              clearFieldError: 'description',
+            builder: (direction, align) => TextField(
+              controller: _description,
+              textDirection: direction,
+              textAlign: align,
+              maxLines: 4,
+              maxLength: rules.descriptionMax,
+              decoration: InputDecoration(
+                labelText: texts.fieldDescription,
+                errorText: fieldErrorText(errors['description'], texts),
+              ),
+              onChanged: (String v) => widget.controller.updateDraft(
+                widget.controller.draft.copyWith(description: v),
+                clearFieldError: 'description',
+              ),
             ),
           ),
         ),

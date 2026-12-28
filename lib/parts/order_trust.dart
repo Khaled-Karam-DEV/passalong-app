@@ -12,6 +12,7 @@ import 'acting.dart';
 import 'deal_text.dart';
 import 'format.dart';
 import 'look.dart';
+import 'own_direction.dart';
 import 'small.dart';
 import 'stars.dart';
 import 'trouble_photos.dart';
@@ -178,16 +179,21 @@ class _OrderTrustState extends State<OrderTrust> with Acting<OrderTrust> {
           onStars: (int stars) => setState(() => _stars = stars),
         ),
         const SizedBox(height: 8),
-        TextField(
+        OwnDirection(
           controller: _words,
-          minLines: 2,
-          maxLines: 6,
-          maxLength: 1000,
-          decoration: InputDecoration(
-            labelText: texts.reviewWords,
-            helperText: texts.reviewBlind(name, when),
-            helperMaxLines: 6,
-            counterText: '',
+          builder: (direction, align) => TextField(
+            controller: _words,
+            textDirection: direction,
+            textAlign: align,
+            minLines: 2,
+            maxLines: 6,
+            maxLength: 1000,
+            decoration: InputDecoration(
+              labelText: texts.reviewWords,
+              helperText: texts.reviewBlind(name, when),
+              helperMaxLines: 6,
+              counterText: '',
+            ),
           ),
         ),
         const SizedBox(height: 12),

@@ -16,7 +16,7 @@ class OfflineBar extends StatelessWidget {
     final ink = Look.of(context).ink;
     final texts = Texts.of(context);
     final locale = Localizations.localeOf(context);
-    final time = formatShortTime(savedAt, locale);
+    final time = formatMoment(savedAt, locale);
 
     return Container(
       width: double.infinity,

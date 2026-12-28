@@ -1,0 +1,402 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Ink;
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:passalong/data/choices.dart';
+import 'package:passalong/data/deals.dart';
+import 'package:passalong/data/models.dart';
+import 'package:passalong/l10n/made/texts_ar.dart';
+import 'package:passalong/pages/item_page.dart';
+import 'package:passalong/pages/mine_page.dart';
+import 'package:passalong/pages/news_page.dart';
+import 'package:passalong/pages/order_page.dart';
+import 'package:passalong/pages/put_up_page.dart';
+import 'package:passalong/pages/reason_page.dart';
+import 'package:passalong/pages/search_page.dart';
+import 'package:passalong/pages/sign_in_page.dart';
+import 'package:passalong/pages/talk_page.dart';
+import 'package:passalong/parts/status_rows.dart';
+
+import 'deal_fixtures.dart';
+import 'deal_pages_test.dart' show app, press, useTallWindow;
+import 'test_fixtures.dart';
+
+const Locale _arabic = Locale('ar');
+
+Future<Deals> _deals(WidgetTester tester, FakeServer server) async {
+  useTallWindow(tester);
+  final deals = await makeDeals(server);
+  addTearDown(() => endDeals(deals));
+  return deals;
+}
+
+/// What stands under a heading of the order page, by its texts.
+Future<void> _openOrder(WidgetTester tester, Json order) async {
+  final server = FakeServer();
+  server.answers['GET /api/orders/$orderId'] = (_) => jsonOk(order);
+  final deals = await _deals(tester, server);
+  await tester.pumpWidget(
+    app(deals, OrderPage(deals: deals, orderId: orderId)),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openMine(WidgetTester tester, Deals deals) => tester.pumpWidget(
+  app(
+    deals,
+    Scaffold(
+      body: MinePage(
+        deals: deals,
+        shop: deals.shop,
+        session: deals.shop.session,
+        choices: Choices(),
+        photoPicker: FakePhotoPicker(),
+      ),
+    ),
+  ),
+);
+
+/// The page to put something up, with a server that refuses with [refusal].
+Future<void> _putUpEmpty(WidgetTester tester, http.Response refusal) async {
+  final server = FakeServer();
+  final draft = sampleItemMap(state: 'draft', mine: true);
+  server.answers['POST /api/items'] = (_) => jsonOk(draft, status: 201);
+  server.answers['POST /api/items/$itemId/publish'] = (_) => refusal;
+  final deals = await _deals(tester, server);
+  await tester.pumpWidget(
+    app(deals, PutUpPage(shop: deals.shop, photoPicker: FakePhotoPicker())),
+  );
+  await tester.pumpAndSettle();
+  await press(tester, find.widgetWithText(FilledButton, 'Put it up'));
+  expect(server.askedFor('POST', '/api/items/$itemId/publish'), hasLength(1));
+}
+
+void main() {
+  testWidgets('the news say that the thing was sent, not refused', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    server.answers['GET /api/me/news'] = (_) => jsonOk(<String, Object?>{
+      'news': <Object?>[
+        <String, Object?>{
+          'id': messageId(9),
+          'kind': 'order_sent',
+          'at': '2026-01-20T10:00:00Z',
+          'seen': true,
+          'item': itemShort(),
+          'orderId': orderId,
+        },
+      ],
+    });
+    final deals = await _deals(tester, server);
+    await tester.pumpWidget(app(deals, NewsPage(deals: deals)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('sent or handed over'), findsOneWidget);
+    expect(find.textContaining('passed on'), findsNothing);
+  });
+
+  for (final (name, path, page) in <(String, String, Widget Function(Deals))>[
+    (
+      'a thing',
+      'GET /api/items/$itemId',
+      (Deals d) => ItemPage(
+        itemId: itemId,
+        shop: d.shop,
+        photoPicker: FakePhotoPicker(),
+      ),
+    ),
+    (
+      'a talk',
+      'GET /api/talks/$talkId',
+      (Deals d) => TalkPage(deals: d, talkId: talkId),
+    ),
+  ]) {
+    testWidgets('"Loading" begins on the right in Arabic: $name', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      final wait = Completer<http.Response>();
+      server.answers[path] = (_) => wait.future;
+      final deals = await _deals(tester, server);
+      await tester.pumpWidget(app(deals, page(deals), locale: _arabic));
+      await tester.pump();
+      final loading = find.text(TextsAr().loading);
+      expect(tester.getTopRight(loading).dx, 412 - 16);
+      wait.complete(jsonProblem(404, 'not_found'));
+      await tester.pumpAndSettle();
+    });
+  }
+
+  group('Arabic with other words in it', () {
+    final texts = TextsAr();
+
+    test('a price keeps its sign in front', () {
+      expect(texts.postageAmount(r'$9'), contains('\u2068\$9\u2069'));
+    });
+
+    test('two is said once', () {
+      for (final line in <String>[
+        texts.photoCount(2),
+        texts.itemCount(2),
+        texts.problemTooMany(2),
+        texts.reviewsAverage(2, '5'),
+      ]) {
+        expect(line, isNot(contains('2')));
+      }
+      // This one names a button with a 2 on it, so it must say the same 2.
+      expect(texts.filtersActive(2), contains('2'));
+      expect(texts.photoCount(3), contains('3'));
+      expect(texts.itemCount(3), contains('3'));
+    });
+
+    testWidgets('the name stands before the town on the sign-in page', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      server.answers['GET /api/demo/people'] = (_) =>
+          jsonOk(sampleDemoPeopleMap());
+      final deals = await _deals(tester, server);
+      final shop = deals.shop;
+      await tester.pumpWidget(
+        app(
+          deals,
+          SignInPage(session: shop.session, shop: shop),
+          locale: _arabic,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final line = find.textContaining('Leeds');
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: line, matching: find.byType(RichText)),
+      );
+      final words = text.text.toPlainText();
+      double leftOf(String word) => text
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: words.indexOf(word),
+              extentOffset: words.indexOf(word) + word.length,
+            ),
+          )
+          .first
+          .left;
+      expect(leftOf('Sam'), greaterThan(leftOf('Leeds')));
+    });
+
+    testWidgets('what a person writes keeps its own direction', (tester) async {
+      final deals = await _deals(tester, FakeServer());
+      await tester.pumpWidget(
+        app(
+          deals,
+          PutUpPage(
+            shop: deals.shop,
+            photoPicker: FakePhotoPicker(),
+            editingItem: Item.fromJson(sampleItemMap(mine: true)),
+          ),
+          locale: _arabic,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = find.widgetWithText(
+        TextField,
+        'Clean inside, whistles well.',
+      );
+      EditableText inside() => tester.widget<EditableText>(
+        find.descendant(
+          of: find.widgetWithText(TextField, texts.fieldDescription),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(inside().textDirection, TextDirection.ltr);
+      expect(inside().textAlign, TextAlign.right);
+      await tester.enterText(field, 'نظيف من الداخل.');
+      await tester.pump();
+      expect(inside().textDirection, TextDirection.rtl);
+      expect(inside().textAlign, TextAlign.right);
+      await tester.pump(const Duration(seconds: 1));
+    });
+  });
+
+  for (final (name, page) in <(String, Widget Function(Deals))>[
+    ('a message', (Deals d) => TalkPage(deals: d, talkId: talkId)),
+    ('a review', (Deals d) => OrderPage(deals: d, orderId: orderId)),
+    (
+      'a reason',
+      (Deals d) => ReasonPage(
+        title: 'title',
+        question: 'question',
+        reasons: const <String, String>{'a': 'a'},
+        wordsLabel: 'words',
+        wordsNeeded: false,
+        onSend: (_, _, _) async {},
+      ),
+    ),
+  ]) {
+    testWidgets('$name in English stays whole on an Arabic page', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      server.answers['GET /api/orders/$orderId'] = (_) =>
+          jsonOk(orderJson(state: 'done'));
+      server.answers['GET /api/orders/$orderId/trust'] = (_) =>
+          jsonOk(trustJson(canReview: true));
+      final deals = await _deals(tester, server);
+      await tester.pumpWidget(app(deals, page(deals), locale: _arabic));
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField);
+      await tester.enterText(field, 'It whistles well.');
+      await tester.pump();
+      final inside = tester.widget<EditableText>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      );
+      expect(inside.textDirection, TextDirection.ltr);
+      expect(inside.textAlign, TextAlign.right);
+    });
+  }
+
+  testWidgets('"Your things" counts only what it knows', (tester) async {
+    final server = FakeServer();
+    var answer = Completer<http.Response>();
+    server.answers['GET /api/me/items'] = (_) => answer.future;
+    final deals = await _deals(tester, server);
+    await _openMine(tester, deals);
+    await tester.pump();
+    expect(find.text('Loading'), findsOneWidget);
+    expect(find.text('0 things'), findsNothing);
+    expect(find.text('Live'), findsOneWidget);
+
+    answer.complete(jsonProblem(500, 'broken'));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('0 things'), findsNothing);
+    expect(find.text('Live'), findsOneWidget);
+
+    answer = Completer<http.Response>()
+      ..complete(jsonOk(<String, Object?>{'items': <Object?>[]}));
+    await press(tester, find.text('Try again'));
+    expect(find.text('0 things'), findsOneWidget);
+    expect(find.text('Live (0)'), findsOneWidget);
+  });
+
+  testWidgets('the things of the person before are gone at once', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    server.answers['GET /api/me/items'] = (_) => jsonOk(<String, Object?>{
+      'items': <Object?>[sampleItemMap(mine: true)],
+    });
+    server.answers['POST /api/demo/sessions'] = (_) => jsonOk(<String, Object?>{
+      'token': 'tok-456',
+      'member': sampleMeMap(id: messageId(7), name: 'Omar'),
+    }, status: 201);
+    final deals = await _deals(tester, server);
+    await _openMine(tester, deals);
+    await tester.pumpAndSettle();
+    expect(find.text('Brass kettle'), findsOneWidget);
+    expect(find.text('Live (1)'), findsOneWidget);
+
+    final wait = Completer<http.Response>();
+    server.answers['GET /api/me/items'] = (_) => wait.future;
+    await deals.shop.session.demoSignIn(DemoPersonKind.buyer);
+    await tester.pump();
+    expect(find.text('Omar'), findsWidgets);
+    expect(find.text('Brass kettle'), findsNothing);
+    expect(find.text('Live'), findsOneWidget);
+    wait.complete(jsonOk(<String, Object?>{'items': <Object?>[]}));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a refused empty form does not say "Saved"', (tester) async {
+    await _putUpEmpty(
+      tester,
+      jsonProblem(
+        400,
+        'invalid',
+        fields: <String, String>{'title': 'missing', 'price': 'missing'},
+      ),
+    );
+    expect(find.text('Needed'), findsNWidgets(2));
+    expect(find.text('Saved'), findsNothing);
+  });
+
+  testWidgets('a draft that is safe still says so when the net is gone', (
+    tester,
+  ) async {
+    await _putUpEmpty(tester, jsonProblem(503, 'busy'));
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  group('the address on an order', () {
+    Json without(Json order, String key) =>
+        <String, Object?>{...order}..remove(key);
+
+    for (final (name, order, heading) in <(String, Json, String)>[
+      ('to send', orderJson(state: 'held', side: 'selling'), 'Send it to'),
+      (
+        'sent, seller',
+        orderJson(state: 'sent', side: 'selling'),
+        'The address',
+      ),
+      ('sent, buyer', orderJson(state: 'sent'), 'It goes to'),
+      ('done, buyer', orderJson(state: 'done'), 'The address'),
+      (
+        'done, seller',
+        without(orderJson(state: 'done', side: 'selling'), 'address'),
+        'The parcel',
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _openOrder(tester, order);
+        const all = <String>[
+          'Send it to',
+          'It goes to',
+          'The address',
+          'The parcel',
+        ];
+        expect(
+          <String>[
+            for (final one in all)
+              if (find.text(one).evaluate().isNotEmpty) one,
+          ],
+          <String>[heading],
+        );
+      });
+    }
+  });
+
+  testWidgets('the search says what to do, before and after', (tester) async {
+    final server = FakeServer();
+    server.answers['GET /api/items'] = (_) =>
+        jsonOk(<String, Object?>{'items': <Object?>[], 'similar': false});
+    final deals = await _deals(tester, server);
+    await tester.pumpWidget(
+      app(deals, SearchPage(shop: deals.shop, photoPicker: FakePhotoPicker())),
+    );
+    final begin = find.text('Write what you look for, like "lamp" or "chair"');
+    final tip = find.text('Try another word, or fewer words');
+    expect(begin, findsOneWidget);
+    expect(tip, findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'zebra');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing found'), findsOneWidget);
+    expect(begin, findsNothing);
+    expect(tip, findsOneWidget);
+  });
+
+  testWidgets('the offline line writes the time like every other page', (
+    tester,
+  ) async {
+    final deals = await _deals(tester, FakeServer());
+    final now = DateTime.now();
+    Future<void> show(DateTime at) =>
+        tester.pumpWidget(app(deals, Scaffold(body: OfflineBar(savedAt: at))));
+    await show(DateTime(now.year, now.month, now.day, 19, 50));
+    expect(find.textContaining('7:50'), findsOneWidget);
+    expect(find.textContaining('19:50'), findsNothing);
+    await show(DateTime(2025, 1, 3, 19, 50));
+    expect(find.textContaining('Jan 3'), findsOneWidget);
+  });
+}

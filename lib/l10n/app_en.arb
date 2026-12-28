@@ -31,7 +31,9 @@
   "priceTo": "Price to",
   "showResults": "Show results",
   "similarNotice": "Similar things. Nothing fits exactly",
+  "searchStart": "Write what you look for, like \"lamp\" or \"chair\"",
   "searchEmpty": "Nothing found",
+  "searchEmptyTip": "Try another word, or fewer words",
   "clearFilters": "Clear filters",
   "noItemsYet": "Nothing here yet",
   "tagPrice": "Price {price}",
@@ -531,6 +533,8 @@
   "orderMoneyHeading": "The money",
   "orderAddressHeading": "Send it to",
   "orderAddressMine": "It goes to",
+  "orderAddressPast": "The address",
+  "orderParcelHeading": "The parcel",
   "orderStoryHeading": "What happened",
   "orderTalk": "Talk to ⁨{name}⁩",
   "@orderTalk": {
@@ -687,7 +691,7 @@
       }
     }
   },
-  "newsOrderSent": "The seller passed on ⁨{item}⁩",
+  "newsOrderSent": "The seller sent or handed over ⁨{item}⁩",
   "@newsOrderSent": {
     "placeholders": {
       "item": {

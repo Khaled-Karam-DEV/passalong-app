@@ -244,7 +244,8 @@ class _ItemPageState extends State<ItemPage> {
         child: _gone
             ? _buildGone(texts, theme)
             : item == null && _loading
-            ? Padding(
+            ? Container(
+                alignment: AlignmentDirectional.topStart,
                 padding: const EdgeInsetsDirectional.all(16),
                 child: Text(texts.loading, style: theme.textTheme.bodyMedium),
               )

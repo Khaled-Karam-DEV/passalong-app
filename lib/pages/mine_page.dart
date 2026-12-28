@@ -54,6 +54,9 @@ class _MinePageState extends State<MinePage> {
   ItemState _selected = ItemState.live;
   List<Item> _items = const <Item>[];
   bool _loading = false;
+
+  /// Without this, "0 things" would only mean that nobody has looked yet.
+  bool _known = false;
   ApiProblem? _error;
   int _requestId = 0;
   int _lastRevision = 0;
@@ -81,10 +84,14 @@ class _MinePageState extends State<MinePage> {
         _requestId++;
         setState(() {
           _items = const <Item>[];
+          _known = false;
           _loading = false;
           _error = null;
         });
       } else {
+        // The things of the person before must not stand here.
+        _items = const <Item>[];
+        _known = false;
         unawaited(_loadItems());
       }
       return;
@@ -120,6 +127,7 @@ class _MinePageState extends State<MinePage> {
       } while (cursor != null && cursor.isNotEmpty && loaded.length < 200);
       setState(() {
         _items = loaded;
+        _known = true;
         _loading = false;
       });
     } on ApiProblem catch (problem) {
@@ -247,10 +255,11 @@ class _MinePageState extends State<MinePage> {
                       texts.myItemsHeading,
                       style: theme.textTheme.titleLarge,
                     ),
-                    Text(
-                      texts.itemCount(_items.length),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    if (_known)
+                      Text(
+                        texts.itemCount(_items.length),
+                        style: theme.textTheme.bodySmall,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -260,8 +269,9 @@ class _MinePageState extends State<MinePage> {
                     children: <Widget>[
                       for (final state in _tabs)
                         TextTab(
-                          label:
-                              '${stateLabel(state, texts)} (${_count(state)})',
+                          label: _known
+                              ? '${stateLabel(state, texts)} (${_count(state)})'
+                              : stateLabel(state, texts),
                           selected: _selected == state,
                           onTap: () => setState(() => _selected = state),
                         ),

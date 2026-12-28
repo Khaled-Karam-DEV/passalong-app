@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' hide Ink;
 import '../l10n/made/texts.dart';
 import '../parts/acting.dart';
 import '../parts/look.dart';
+import '../parts/own_direction.dart';
 import '../parts/small.dart';
 
 /// One reason out of a few, and some words. For a problem and for a report.
@@ -99,20 +100,25 @@ class _ReasonPageState extends State<ReasonPage> with Acting<ReasonPage> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: ink.bad),
               ),
             const SizedBox(height: 16),
-            TextField(
+            OwnDirection(
               controller: _words,
-              minLines: 3,
-              maxLines: 8,
-              maxLength: 1000,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: widget.wordsLabel,
-                alignLabelWithHint: true,
-                counterText: '',
-                errorText:
-                    _tried && widget.wordsNeeded && _words.text.trim().isEmpty
-                    ? texts.wordsMissing
-                    : null,
+              builder: (direction, align) => TextField(
+                controller: _words,
+                textDirection: direction,
+                textAlign: align,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: 1000,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: widget.wordsLabel,
+                  alignLabelWithHint: true,
+                  counterText: '',
+                  errorText:
+                      _tried && widget.wordsNeeded && _words.text.trim().isEmpty
+                      ? texts.wordsMissing
+                      : null,
+                ),
               ),
             ),
             const SizedBox(height: 16),

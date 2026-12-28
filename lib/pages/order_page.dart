@@ -187,6 +187,20 @@ class _OrderPageState extends State<OrderPage> {
     );
   }
 
+  /// "Send it to" is only true until it is sent.
+  static String _placeHeading(Order order, Texts texts) {
+    if (order.handedOver) {
+      return texts.orderHandOverHeading;
+    }
+    if (order.address == null) {
+      return texts.orderParcelHeading;
+    }
+    if (order.isOver || !order.buying && order.sentAt != null) {
+      return texts.orderAddressPast;
+    }
+    return order.buying ? texts.orderAddressMine : texts.orderAddressHeading;
+  }
+
   List<Widget> _buildOrder(BuildContext context, Order order) {
     final texts = Texts.of(context);
     final theme = Theme.of(context);
@@ -260,14 +274,7 @@ class _OrderPageState extends State<OrderPage> {
       OrderSums(order: order, currency: currency),
       if (address != null || order.tracking.isNotEmpty || willMeet) ...<Widget>[
         const SizedBox(height: 24),
-        Text(
-          order.handedOver
-              ? texts.orderHandOverHeading
-              : order.buying
-              ? texts.orderAddressMine
-              : texts.orderAddressHeading,
-          style: theme.textTheme.titleMedium,
-        ),
+        Text(_placeHeading(order, texts), style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         if (address != null)
           SelectableText(

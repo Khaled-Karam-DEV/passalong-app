@@ -218,6 +218,13 @@ class _SearchPageState extends State<SearchPage> {
                             texts.searchEmpty,
                             style: theme.textTheme.titleMedium,
                           ),
+                          if (_state.query.q.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 4),
+                            Text(
+                              texts.searchEmptyTip,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
                           if (_state.query.hasFilters) ...<Widget>[
                             const SizedBox(height: 12),
                             OutlinedButton(
@@ -229,10 +236,16 @@ class _SearchPageState extends State<SearchPage> {
                       ),
                     ),
                   ] else if (items.isNotEmpty)
-                    ItemGrid(
-                      items: items,
-                      shop: widget.shop,
-                      onOpen: _openItem,
+                    ItemGrid(items: items, shop: widget.shop, onOpen: _openItem)
+                  else
+                    Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        vertical: 24,
+                      ),
+                      child: Text(
+                        texts.searchStart,
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
                   if (_state.loadingMore) ...<Widget>[
                     const SizedBox(height: 16),

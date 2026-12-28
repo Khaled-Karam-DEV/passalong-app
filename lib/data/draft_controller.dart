@@ -290,7 +290,12 @@ class DraftController extends ChangeNotifier {
     } on ApiProblem catch (problem) {
       if (_isStale(gen)) return null;
       _lastProblem = problem;
-      if (problem.fields.isNotEmpty) _fieldErrors = problem.fields;
+      if (problem.fields.isNotEmpty) {
+        _fieldErrors = problem.fields;
+        // The draft is kept, but "Saved" next to "Needed" reads as if all is
+        // well.
+        _status = SaveStatus.idle;
+      }
       _notify();
       return null;
     }

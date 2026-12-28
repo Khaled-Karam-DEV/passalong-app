@@ -160,12 +160,6 @@ String formatMonthYear(DateTime date, Locale locale) {
   return _toWesternDigits(formatted);
 }
 
-String formatShortTime(DateTime date, Locale locale) {
-  final localeName = _resolveLocale(locale);
-  final formatted = DateFormat.Hm(localeName).format(date.toLocal());
-  return _toWesternDigits(formatted);
-}
-
 /// Words of people keep their own direction, line by line, whatever the
 /// language of the page is. Otherwise "12 Main Street" is turned around.
 String own(String text) =>
