@@ -276,6 +276,33 @@ void main() {
     },
   );
 
+  test('a late answer does not bring back the person before', () async {
+    final server = FakeServer();
+    var person = sampleMeMap(id: messageId(1), name: 'Nadia');
+    server.answers['POST /api/sessions'] = (_) => jsonOk(<String, Object?>{
+      'token': 'tok-${person['name']}',
+      'member': person,
+    }, status: 201);
+    final late = Completer<http.Response>();
+    server.answers['PUT /api/me'] = (_) => late.future;
+    final session = Session(
+      api: Api(baseUrl: 'http://example.test', client: server.client),
+      tokenStore: MemoryTokenStore(),
+    );
+    addTearDown(session.dispose);
+    await session.signIn(email: 'a@example.test', password: 'password1234');
+    final changing = session.changeMe(
+      name: 'Nadia S',
+      town: 'Cairo',
+      language: Language.en,
+    );
+    person = sampleMeMap(id: messageId(2), name: 'Omar');
+    await session.signIn(email: 'b@example.test', password: 'password1234');
+    late.complete(jsonOk(sampleMeMap(id: messageId(1), name: 'Nadia S')));
+    await changing;
+    expect(session.member?.name, 'Omar');
+  });
+
   test('a waiting message never goes out as the next person', () async {
     final server = FakeServer();
     var person = sampleMeMap(id: messageId(1), name: 'Nadia');

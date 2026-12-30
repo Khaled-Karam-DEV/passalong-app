@@ -44,8 +44,8 @@ const String _shop = 'packages/market';
 
 /// A deleted test fails as loudly as a broken one. Raise these with new tests.
 /// Lower them only when a test is taken away on purpose.
-const int _leastAppTests = 303;
-const int _leastShopTests = 47;
+const int _leastAppTests = 313;
+const int _leastShopTests = 48;
 
 Future<bool> _all(List<Future<bool> Function()> steps) async {
   var good = true;

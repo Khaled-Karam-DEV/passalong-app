@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Ink;
@@ -17,6 +18,7 @@ import 'package:passalong/pages/talks_page.dart';
 import 'package:passalong/pages/wallet_page.dart';
 import 'package:passalong/parts/deals_scope.dart';
 import 'package:passalong/parts/look.dart';
+import 'package:passalong/parts/offer_card.dart';
 import 'package:passalong/parts/status_rows.dart';
 
 import 'deal_fixtures.dart';
@@ -203,6 +205,40 @@ void main() {
     expect(find.text('Take it'), findsNothing);
     expect(find.text('Taken'), findsOneWidget);
     expect(find.text('Reserved. Waiting for the payment'), findsWidgets);
+  });
+
+  testWidgets('"Take it" stays closed until the new state is on the page', (
+    tester,
+  ) async {
+    useTallWindow(tester);
+    final server = FakeServer();
+    const path = '/api/offers/$offerId/accept';
+    server.answers['POST $path'] = (_) =>
+        jsonOk(offerJson(state: 'accepted', can: const <String>[]));
+    final deals = await makeDeals(server);
+    addTearDown(() => endDeals(deals));
+    final loading = Completer<void>();
+    await tester.pumpWidget(
+      app(
+        deals,
+        Scaffold(
+          body: OfferCard(
+            deals: deals,
+            offer: Offer.fromJson(offerJson()),
+            onChanged: () => loading.future,
+          ),
+        ),
+      ),
+    );
+    final take = find.widgetWithText(FilledButton, 'Take it');
+    await press(tester, take);
+    expect(server.askedFor('POST', path), hasLength(1));
+    expect(tester.widget<FilledButton>(take).onPressed, isNull);
+    await press(tester, take);
+    expect(server.askedFor('POST', path), hasLength(1));
+    loading.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(take).onPressed, isNotNull);
   });
 
   testWidgets('a price outside the limits is not sent', (tester) async {

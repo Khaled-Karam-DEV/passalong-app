@@ -97,6 +97,17 @@ class Walk {
     throw StateError('Nothing is called $title');
   }
 
+  /// Somebody writes, while another one looks at something else.
+  void says(String person, String talk, String words) => _does(
+    person,
+    'POST',
+    '/api/talks/$talk/messages',
+    <String, Object?>{'clientId': 'walk-says-${++_key}', 'body': words},
+  );
+
+  int unread(String person) =>
+      _does(person, 'GET', '/api/me/counts')['talks']! as int;
+
   void saves(String person, String thing) =>
       _does(person, 'PUT', '/api/items/$thing/saved');
 
