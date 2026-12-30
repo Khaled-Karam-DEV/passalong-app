@@ -5,7 +5,7 @@ import 'deal_fixtures.dart';
 import 'test_fixtures.dart';
 
 void main() {
-  group('Rules and Health parsing', () {
+  group('Rules parsing', () {
     test('parses valid Rules and ignores unknown extra fields', () {
       final raw = sampleRulesMap()..['futureSetting'] = true;
       final rules = Rules.fromJson(raw);
@@ -20,9 +20,6 @@ void main() {
 
       final floatPrice = sampleRulesMap()..['priceMin'] = 100.5;
       expect(() => Rules.fromJson(floatPrice), throwsFormatException);
-
-      final badHealth = <String, Object?>{'status': 'gone'};
-      expect(() => Health.fromJson(badHealth), throwsFormatException);
     });
   });
 

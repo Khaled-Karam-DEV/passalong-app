@@ -4,6 +4,7 @@ import 'app.dart';
 import 'data/api.dart';
 import 'data/choices.dart';
 import 'demo/demo.dart';
+import 'l10n/made/texts.dart';
 import 'parts/look.dart';
 
 Future<void> main() async {
@@ -38,6 +39,8 @@ class ServerConfigErrorApp extends StatelessWidget {
     return MaterialApp(
       title: 'Passalong',
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: Texts.localizationsDelegates,
+      supportedLocales: Texts.supportedLocales,
       theme: lightTheme(),
       darkTheme: darkTheme(),
       home: Builder(
@@ -50,11 +53,16 @@ class ServerConfigErrorApp extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Server address missing',
+                    Texts.of(context).serverMissing,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 12),
-                  Text(message, style: Theme.of(context).textTheme.bodyLarge),
+                  // For whoever builds the app, always in English.
+                  Text(
+                    message,
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ],
               ),
             ),

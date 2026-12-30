@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,6 +76,70 @@ void main() {
         if (line.contains('run:')) line.split('run:').last.trim(),
     ];
     expect(steps.first, 'flutter pub get --enforce-lockfile');
+  });
+
+  test('GitHub builds the app for the browser and for Android', () {
+    final workflow = File('.github/workflows/check.yml').readAsStringSync();
+    expect(workflow, contains('run: flutter build web --release'));
+    expect(workflow, contains('run: flutter build apk --release'));
+  });
+
+  test('the first page in the browser waits in both languages', () {
+    final page = File('web/index.html').readAsStringSync();
+    expect(page, contains('Passalong is opening'));
+    expect(page, contains('src="waiting.js"'));
+    expect(
+      File('web/waiting.js').readAsStringSync(),
+      contains('يتم فتح Passalong'),
+    );
+    expect(page, contains('JavaScript to run'));
+    expect(page, contains('يحتاج Passalong إلى JavaScript'));
+  });
+
+  test('a link that is shared has a picture', () {
+    final page = File('web/index.html').readAsStringSync();
+    final picture = RegExp(
+      'property="og:image" content="([^"]+)"',
+    ).firstMatch(page)![1]!;
+    final bytes = File('web/$picture').readAsBytesSync();
+    int number(int at) =>
+        ByteData.sublistView(Uint8List.fromList(bytes)).getUint32(at);
+    // The size stands in the head of a PNG, and again in the page.
+    expect(<int>[number(16), number(20)], <int>[1200, 630]);
+    expect(page, contains('property="og:image:width" content="1200"'));
+    expect(page, contains('property="og:image:height" content="630"'));
+    // The host puts the whole address in front of it.
+    expect(File('tool/web_demo.sh').readAsStringSync(), contains(picture));
+  });
+
+  test('only main goes online, whatever another branch is called', () {
+    final host = jsonDecode(File('vercel.json').readAsStringSync()) as Map;
+    // A single star stops at a slash: "fix/this" would go online.
+    expect((host['git'] as Map)['deploymentEnabled'], <String, bool>{
+      '**': false,
+      'main': true,
+    });
+  });
+
+  test('every link of the read me is there, letter by letter', () {
+    final listed =
+        Process.runSync('git', <String>[
+              'ls-files',
+              '-z',
+            ], stdoutEncoding: utf8).stdout
+            as String;
+    final files = listed.split('\x00').toSet();
+    final text = File('README.md').readAsStringSync();
+    final links = RegExp(r'\]\(([^)#]+)\)')
+        .allMatches(text)
+        .followedBy(RegExp('(?:src|href)="([^"]+)"').allMatches(text))
+        .map((one) => one[1]!)
+        .where((one) => !one.startsWith('http'))
+        .toSet();
+    expect(links, isNotEmpty);
+    for (final link in links) {
+      expect(files, contains(link));
+    }
   });
 
   test('green is not enough: every test has to be there', () {

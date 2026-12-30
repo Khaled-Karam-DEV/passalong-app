@@ -1,28 +1,5 @@
 import 'json_parse.dart';
 
-class Health {
-  const Health({required this.status});
-
-  factory Health.fromJson(Object? json) {
-    final map = asJsonMap(json, 'Health');
-    final status = readString(map, 'status');
-    if (status != 'here') {
-      throw const FormatException('Health status must be here.');
-    }
-    return Health(status: status);
-  }
-
-  final String status;
-
-  bool get isHere => status == 'here';
-
-  @override
-  bool operator ==(Object other) => other is Health && other.status == status;
-
-  @override
-  int get hashCode => status.hashCode;
-}
-
 class Rules {
   const Rules({
     required this.currency,
@@ -63,16 +40,17 @@ class Rules {
 
   static final RegExp _currencyPattern = RegExp(r'^[A-Z]{3}$');
 
+  /// The numbers of the shop, until it has said them itself.
   static const Rules fallback = Rules(
     currency: 'USD',
     demo: false,
     priceMin: 100,
     priceMax: 5000000,
-    offerLowestPercent: 60,
+    offerLowestPercent: 50,
     feePercent: 5,
-    feeFixed: 50,
+    feeFixed: 70,
     photosMax: 8,
-    photoBytesMax: 5242880,
+    photoBytesMax: 10485760,
     titleMax: 80,
     descriptionMax: 2000,
     messageMax: 1000,

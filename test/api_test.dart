@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:passalong/data/api.dart';
 import 'package:passalong/data/models.dart';
+import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/main.dart';
 
 import 'test_fixtures.dart';
@@ -15,7 +17,7 @@ void main() {
       late http.Request captured;
       final client = MockClient((http.Request request) async {
         captured = request;
-        return jsonOk(<String, Object?>{'status': 'here'});
+        return jsonOk(sampleRulesMap());
       });
 
       final api = Api(
@@ -23,11 +25,11 @@ void main() {
         client: client,
         token: 'secret-token',
       );
-      final health = await api.getHealth();
+      final rules = await api.getRules();
 
-      expect(health.isHere, isTrue);
+      expect(rules.currency, 'USD');
       expect(captured.method, 'GET');
-      expect(captured.url.toString(), 'http://example.test/api/health');
+      expect(captured.url.toString(), 'http://example.test/api/rules');
       expect(captured.headers['Authorization'], 'Bearer secret-token');
       expect(captured.headers.containsKey('X-Passalong'), isFalse);
     });
@@ -235,6 +237,19 @@ void main() {
       );
       expect(find.text('Server address missing'), findsOneWidget);
       expect(find.textContaining('PASSALONG_SERVER'), findsOneWidget);
+    });
+
+    testWidgets('a phone in Arabic reads it in Arabic', (tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[Locale('ar')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await tester.pumpWidget(
+        const ServerConfigErrorApp(message: 'PASSALONG_SERVER is wrong.'),
+      );
+      final title = find.text(lookupTexts(const Locale('ar')).serverMissing);
+      expect(title, findsOneWidget);
+      expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+      // The sentence for the builder stays English, and reads like it.
+      expect(find.text('PASSALONG_SERVER is wrong.'), findsOneWidget);
     });
 
     test(

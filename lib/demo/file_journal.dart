@@ -17,10 +17,6 @@ class FileJournal implements Journal {
   /// How long the file is without a line that was only written in part.
   int? _length;
 
-  /// The app was closed in the middle of the last line. The next one must not
-  /// be glued to it, or it would be lost too.
-  bool _torn = false;
-
   @override
   Future<List<String>> read() async {
     final file = await _file;
@@ -28,10 +24,14 @@ class FileJournal implements Journal {
       return const <String>[];
     }
     final bytes = await file.readAsBytes();
-    _length = bytes.length;
-    _torn = bytes.isNotEmpty && bytes.last != 0x0A;
+    // The app may have been closed in the middle of the last line.
+    final whole = _length = bytes.lastIndexOf(0x0A) + 1;
+    if (whole == 0) {
+      // But never in the first one: [begin] writes it whole or not at all.
+      throw const FormatException('The journal has lost its first line.');
+    }
     return const LineSplitter().convert(
-      utf8.decode(bytes, allowMalformed: true),
+      utf8.decode(bytes.sublist(0, whole), allowMalformed: true),
     );
   }
 
@@ -39,10 +39,10 @@ class FileJournal implements Journal {
   Future<void> add(String line) async {
     final file = await _file;
     final before = _length ??= file.existsSync() ? await file.length() : 0;
-    final bytes = utf8.encode('${_torn ? '\n' : ''}$line\n');
+    final bytes = utf8.encode('$line\n');
     final open = await file.open(mode: FileMode.append);
     try {
-      // A full disk may have taken the first half of a line.
+      // Half a line of a full disk, or of an app that was closed.
       if (await open.length() != before) {
         await open.truncate(before);
         await open.setPosition(before);
@@ -53,7 +53,6 @@ class FileJournal implements Journal {
       await open.close();
     }
     _length = before + bytes.length;
-    _torn = false;
   }
 
   /// The old journal stays whole until the new one is there.
@@ -65,6 +64,5 @@ class FileJournal implements Journal {
     await next.writeAsBytes(bytes, flush: true);
     await next.rename(file.path);
     _length = bytes.length;
-    _torn = false;
   }
 }

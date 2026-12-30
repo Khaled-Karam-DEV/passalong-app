@@ -10,6 +10,7 @@ import '../data/shop.dart';
 import '../demo/demo_bar.dart';
 import '../l10n/made/texts.dart';
 import '../parts/look.dart';
+import '../parts/small.dart';
 import '../parts/top_choices.dart';
 import 'look_around_page.dart';
 import 'mine_page.dart';
@@ -255,16 +256,11 @@ class _NavButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Badge(
-                  isLabelVisible: count > 0,
-                  backgroundColor: ink.stamp,
-                  textColor: Theme.of(context).colorScheme.onPrimary,
-                  label: Semantics(
-                    label: Texts.of(context).countNew(count),
-                    excludeSemantics: true,
-                    child: Text(count > 99 ? '99+' : '$count'),
-                  ),
-                  child: Icon(icon, color: color, size: 22),
+                CountIcon(
+                  icon: icon,
+                  count: count,
+                  color: color,
+                  spoken: Texts.of(context).countNew(count),
                 ),
                 const SizedBox(height: 2),
                 FittedBox(

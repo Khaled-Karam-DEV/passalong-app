@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:market/market.dart' as shop show Rules;
 import 'package:passalong/data/models.dart';
+import 'package:passalong/l10n/made/texts_ar.dart';
+import 'package:passalong/l10n/made/texts_en.dart';
 import 'package:passalong/pages/item_page.dart';
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/wallet_page.dart';
@@ -68,6 +71,25 @@ void main() {
         hasLength(times),
         reason: text,
       );
+    }
+  });
+
+  test('how long an order waits for its money is said for both ways', () {
+    // An order from an offer waits longer than one from "Buy it".
+    const rules = shop.Rules();
+    final minutes = '${rules.buyNowPayWindow.inMinutes}';
+    final hours = '${rules.offerPayWindow.inHours}';
+    for (final (words, first, second) in <(String, String, String)>[
+      (TextsEn().demoClockHelp, '$minutes minutes', '$hours hours'),
+      (TextsAr().demoClockHelp, '$minutes دقيقة', '$hours ساعة'),
+      (
+        File('README.md').readAsStringSync(),
+        'ends after $minutes minutes',
+        'after $hours hours',
+      ),
+    ]) {
+      expect(words, contains(first));
+      expect(words, contains(second));
     }
   });
 
@@ -171,6 +193,39 @@ void main() {
     await again;
     await tester.pumpAndSettle();
     expect(find.text('\$123.45'), findsNothing);
+  });
+
+  test('before the shop has answered, the app knows its real numbers', () {
+    final real = Rules.fromJson(const shop.Rules().toJson());
+    const known = Rules.fallback;
+    expect(
+      <Object>[
+        known.currency,
+        known.priceMin,
+        known.priceMax,
+        known.offerLowestPercent,
+        known.feePercent,
+        known.feeFixed,
+        known.photosMax,
+        known.photoBytesMax,
+        known.titleMax,
+        known.descriptionMax,
+        known.messageMax,
+      ],
+      <Object>[
+        real.currency,
+        real.priceMin,
+        real.priceMax,
+        real.offerLowestPercent,
+        real.feePercent,
+        real.feeFixed,
+        real.photosMax,
+        real.photoBytesMax,
+        real.titleMax,
+        real.descriptionMax,
+        real.messageMax,
+      ],
+    );
   });
 
   test('the app says the same sums as the shop, for every price', () {

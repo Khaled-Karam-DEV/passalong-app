@@ -3,6 +3,9 @@
 ///
 /// A step that throws has changed nothing. The same step comes again later.
 abstract class Journal {
+  /// The whole lines. One that was only written in part never counted: it is
+  /// not among them, and the next one takes its place. Nothing kept yet is an
+  /// empty list. Throws when something was kept that cannot be read.
   Future<List<String>> read();
   Future<void> add(String line);
 

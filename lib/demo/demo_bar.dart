@@ -43,31 +43,39 @@ class DemoBar extends StatelessWidget {
                 ),
               ],
             ),
+            if (market.wasDamaged) _Bad(texts.demoWasDamaged),
             StreamBuilder<bool>(
               stream: market.savesChanges,
               initialData: market.saves,
               builder: (BuildContext context, AsyncSnapshot<bool> saves) =>
                   saves.data ?? true
                   ? const SizedBox.shrink()
-                  : Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: 12,
-                        bottom: 12,
-                      ),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          texts.demoNotSaved,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(color: ink.bad),
-                        ),
-                      ),
-                    ),
+                  : _Bad(texts.demoNotSaved),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Something about the demo that one should know, also with a screen reader.
+class _Bad extends StatelessWidget {
+  const _Bad(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: 12, bottom: 12),
+    child: Semantics(
+      liveRegion: true,
+      child: Text(
+        words,
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: Look.of(context).ink.bad),
+      ),
+    ),
+  );
 }

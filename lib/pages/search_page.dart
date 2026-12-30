@@ -10,6 +10,7 @@ import '../l10n/made/texts.dart';
 import '../parts/filter_sheet.dart';
 import '../parts/item_grid.dart';
 import '../parts/look.dart';
+import '../parts/small.dart';
 import '../parts/problems.dart';
 import '../parts/tokens.dart';
 import 'item_page.dart';
@@ -154,15 +155,11 @@ class _SearchPageState extends State<SearchPage> {
                 tooltip: filterCount > 0
                     ? texts.filtersActive(filterCount)
                     : texts.filters,
-                icon: Badge(
-                  isLabelVisible: filterCount > 0,
-                  backgroundColor: ink.stamp,
-                  textColor: Theme.of(context).colorScheme.onPrimary,
-                  label: ExcludeSemantics(child: Text('$filterCount')),
-                  child: Icon(
-                    Icons.tune,
-                    color: filterCount > 0 ? ink.stamp : ink.ink,
-                  ),
+                icon: CountIcon(
+                  icon: Icons.tune,
+                  count: filterCount,
+                  color: filterCount > 0 ? ink.stamp : ink.ink,
+                  size: 24,
                 ),
                 onPressed: () => unawaited(_openFilters()),
               ),

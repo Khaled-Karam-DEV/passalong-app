@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:market/market.dart' show Ledger, MemoryJournal;
+import 'package:market/market.dart' show Call, Ledger, MemoryJournal;
 import 'package:passalong/data/token_store.dart';
+import 'package:passalong/demo/demo.dart';
 import 'package:passalong/demo/demo_page.dart';
 import 'package:passalong/demo/file_journal.dart';
 import 'package:passalong/pages/pay_page.dart';
@@ -13,6 +14,7 @@ import 'package:passalong/parts/stamp.dart';
 import 'package:passalong/parts/tag.dart';
 import 'package:passalong/parts/top_choices.dart';
 
+import 'test_fixtures.dart';
 import 'visit.dart';
 
 class _FullPhone extends MemoryJournal {
@@ -235,6 +237,37 @@ void main() {
       await visit.be('Omar');
       expect(words, findsNothing);
       await visit.end();
+    });
+  }
+
+  for (final language in const <String>['en', 'ar']) {
+    testWidgets('a damaged demo begins again and says so ($language)', (
+      tester,
+    ) async {
+      final first = await Visit.begin(tester, language: language);
+      final words = find.text(first.texts.demoWasDamaged);
+      expect(words, findsNothing);
+      await first.be('Omar');
+      await first.end();
+      first.journal.lines.insert(1, '{"at":17000');
+      final visit = await Visit.begin(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        letters: 2,
+        journal: first.journal,
+      );
+      expect(words, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await visit.end();
+      // The next time all is well.
+      final next = await Visit.begin(
+        tester,
+        language: language,
+        journal: first.journal,
+      );
+      expect(words, findsNothing);
+      await next.end();
     });
   }
 
@@ -479,12 +512,60 @@ void main() {
         '${folder.path}/demo_journal.txt',
       ).writeAsBytesSync(<int>[0x7B, 0xD8], mode: FileMode.append);
       final journal = open();
-      await journal.read();
+      expect(await journal.read(), <String>['one']);
       await journal.add('three');
-      final lines = await open().read();
-      expect(lines, hasLength(3));
-      expect(lines.first, 'one');
-      expect(lines.last, 'three');
+      // It never counted, and it must not look like damage the next time.
+      expect(await open().read(), <String>['one', 'three']);
+    });
+
+    test('a file without its first line is damage, not a new demo', () async {
+      Future<Demo> begin() => Demo.open(
+        bundle: DiskFiles(),
+        journal: open(),
+        tokens: MemoryTokenStore(),
+      );
+      expect((await begin()).market.wasDamaged, isFalse);
+      // The first line is written whole or not at all, so this is not a line
+      // that was only written in part.
+      for (final rest in const <String>['', '{"version":1,"da']) {
+        File('${folder.path}/demo_journal.txt').writeAsStringSync(rest);
+        final demo = await begin();
+        expect(demo.market.goesOn, isFalse);
+        expect(demo.market.wasDamaged, isTrue, reason: '"$rest"');
+        final next = await begin();
+        expect(next.market.goesOn, isTrue);
+        expect(next.market.wasDamaged, isFalse);
+      }
+    });
+
+    test('closed in the middle of a line, twice: the sale goes on', () async {
+      for (var i = 0; i < 2; i++) {
+        final demo = await Demo.open(
+          bundle: DiskFiles(),
+          journal: open(),
+          tokens: MemoryTokenStore(),
+        );
+        expect(demo.market.goesOn, i > 0);
+        expect(demo.market.wasDamaged, isFalse);
+        demo.market.answer(
+          const Call(
+            'POST',
+            '/api/demo/sessions',
+            body: <String, Object?>{'person': 'buyer', 'keep': 'token'},
+          ),
+        );
+        await demo.market.written;
+        File(
+          '${folder.path}/demo_journal.txt',
+        ).writeAsStringSync('{"at":17', mode: FileMode.append);
+      }
+      final demo = await Demo.open(
+        bundle: DiskFiles(),
+        journal: open(),
+        tokens: MemoryTokenStore(),
+      );
+      expect(demo.market.goesOn, isTrue);
+      expect(demo.market.wasDamaged, isFalse);
     });
   });
 }

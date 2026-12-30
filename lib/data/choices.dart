@@ -69,13 +69,6 @@ class Choices extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleLocale(Locale currentLocale) async {
-    final next = currentLocale.languageCode == 'ar'
-        ? const Locale('en')
-        : const Locale('ar');
-    await setLocale(next);
-  }
-
   static ThemeMode _parseTheme(String? raw) {
     return switch (raw) {
       'light' => ThemeMode.light,

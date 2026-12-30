@@ -182,15 +182,6 @@ class Api {
     return response.bodyBytes;
   }
 
-  Future<Health> getHealth() async {
-    final decoded = await get('/api/health');
-    try {
-      return Health.fromJson(decoded);
-    } on FormatException {
-      throw ApiProblem(status: 200, code: 'unavailable');
-    }
-  }
-
   Future<Rules> getRules() async {
     final decoded = await get('/api/rules');
     try {

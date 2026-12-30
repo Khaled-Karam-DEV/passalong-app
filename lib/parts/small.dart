@@ -146,3 +146,60 @@ Future<T?> openPage<T>(BuildContext context, Widget page) => Navigator.of(
 
 void openPageLater(BuildContext context, Widget page) =>
     unawaited(openPage<void>(context, page));
+
+/// An icon with a number on its corner. Both grow together with the letters of
+/// the phone, and the number steps aside, so it never hides the icon. A number
+/// too wide for that grows less: beside it is the edge of a small screen.
+class CountIcon extends StatelessWidget {
+  const CountIcon({
+    super.key,
+    required this.icon,
+    required this.count,
+    this.spoken,
+    this.color,
+    this.size = 22,
+  });
+
+  final IconData icon;
+  final int count;
+
+  /// What a screen reader says for the number. Nothing if the page says it.
+  final String? spoken;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    const most = 1.8;
+    final grown = (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(
+      1.0,
+      most,
+    );
+    final aside = 4 + 10 * (grown - 1);
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 1,
+      maxScaleFactor: most,
+      child: Badge(
+        isLabelVisible: count > 0,
+        largeSize: 16 * grown,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        offset: Offset(ltr ? aside : -aside, -4 + 8 * (grown - 1)),
+        backgroundColor: Look.of(context).ink.stamp,
+        textColor: Theme.of(context).colorScheme.onPrimary,
+        label: Semantics(
+          label: spoken,
+          excludeSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 28),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(count > 99 ? '99+' : '$count'),
+            ),
+          ),
+        ),
+        child: Icon(icon, color: color, size: size * grown),
+      ),
+    );
+  }
+}

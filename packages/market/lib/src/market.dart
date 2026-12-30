@@ -39,7 +39,9 @@ class Market {
     );
     market._goesOn = await market._playAgain();
     if (!market.goesOn) {
+      final damaged = market._wasDamaged;
       await market.beginAgain(seed);
+      market._wasDamaged = damaged;
     }
     return market;
   }
@@ -85,6 +87,10 @@ class Market {
   bool get goesOn => _goesOn;
   bool _goesOn = false;
 
+  /// True when the shop is new because what was kept could not be read.
+  bool get wasDamaged => _wasDamaged;
+  bool _wasDamaged = false;
+
   /// The books, for whoever wants to check them.
   Ledger get ledger => _store.ledger;
 
@@ -101,6 +107,7 @@ class Market {
   // Beginning, and beginning again
 
   Future<void> beginAgain(String seed) async {
+    _wasDamaged = false;
     final ms = _clock().toUtc().millisecondsSinceEpoch;
     _begin(seed, DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
     _lines.clear();
@@ -140,7 +147,8 @@ class Market {
         return false;
       }
       final head = jsonDecode(lines.first) as Json;
-      if (head['version'] != _version || head['data'] != _data.mark) {
+      if (head['version']! as int != _version ||
+          head['data']! as String != _data.mark) {
         return false;
       }
       _begin(
@@ -148,22 +156,35 @@ class Market {
         DateTime.fromMillisecondsSinceEpoch(head['at']! as int, isUtc: true),
       );
     } on Object {
+      _wasDamaged = true;
       return false;
     }
-    for (final line in lines.skip(1)) {
+    // Without one line the later ones would mean another shop, with other sums.
+    // So all of them are read before the first one is played.
+    final List<({Call call, DateTime at})> steps;
+    try {
+      steps = lines.skip(1).map(_step).toList();
+    } on Object {
+      _wasDamaged = true;
+      return false;
+    }
+    for (final (:call, :at) in steps) {
       try {
-        final row = jsonDecode(line) as Json;
-        final at = row['at']! as int;
-        _handle(
-          Call.fromJson(row),
-          DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
-        );
+        _handle(call, at);
       } on Object {
-        // The app was closed in the middle of this line and it never counted,
-        // or nobody can say what it means. The app must open all the same.
+        // It broke in the same way when it happened. The app must open.
       }
     }
     return true;
+  }
+
+  static ({Call call, DateTime at}) _step(String line) {
+    final row = jsonDecode(line) as Json;
+    final at = row['at']! as int;
+    return (
+      call: Call.fromJson(row),
+      at: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+    );
   }
 
   /// Writes what waits, one after the other. A line that is refused stays the

@@ -33,7 +33,6 @@ class SearchState extends ChangeNotifier {
   SearchQuery get query => _query;
   List<ItemCard> get items => _items;
   String? get nextCursor => _nextCursor;
-  bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
   bool get similar => _similar;
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;

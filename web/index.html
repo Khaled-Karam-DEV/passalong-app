@@ -8,6 +8,11 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Passalong: second-hand things with a story">
   <meta property="og:description" content="Buy and sell second-hand. A demo that runs in your browser, with invented people and no real money.">
+  <meta property="og:image" content="share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An armchair with a paper tag, and on the tag the stamps of its owners">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F8F7">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141615">
   <meta name="mobile-web-app-capable" content="yes">
@@ -33,12 +38,11 @@
     <img src="favicon.png" width="64" height="64" alt="">
     <span>Passalong is opening</span>
   </div>
-  <noscript>Passalong needs JavaScript to run in a browser.</noscript>
-  <script>
-    addEventListener('flutter-first-frame', function () {
-      document.getElementById('waiting').remove();
-    });
-  </script>
+  <noscript>
+    <p>Passalong needs JavaScript to run in a browser.</p>
+    <p lang="ar" dir="rtl">يحتاج Passalong إلى JavaScript ليعمل في المتصفح.</p>
+  </noscript>
+  <script src="waiting.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

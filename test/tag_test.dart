@@ -1,9 +1,47 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:passalong/data/models.dart';
 import 'package:passalong/parts/look.dart';
 import 'package:passalong/parts/tag.dart';
 import 'package:passalong/parts/tokens.dart';
+
+/// Where one can look through the tag: the middle of the clear spot in the
+/// middle row of its paper.
+Future<Offset> _holeOf(WidgetTester tester, TagPainter painter, Size size) =>
+    tester
+        .runAsync(() async {
+          final recorder = ui.PictureRecorder();
+          painter.paint(Canvas(recorder), size);
+          final image = await recorder.endRecording().toImage(
+            size.width.round(),
+            size.height.round(),
+          );
+          final data = (await image.toByteData())!;
+          image.dispose();
+          final y = size.height ~/ 2;
+          bool clear(int x) =>
+              data.getUint8((y * size.width.round() + x) * 4 + 3) == 0;
+          // Clear spots with paper or ring on both sides.
+          final inside =
+              <int>[
+                for (var x = 1; x < size.width - 1; x++)
+                  if (clear(x)) x,
+              ].where((x) {
+                final before = Iterable<int>.generate(
+                  x,
+                ).any((one) => !clear(one));
+                final after = Iterable<int>.generate(
+                  size.width.round() - x,
+                  (one) => x + one,
+                ).any((one) => !clear(one));
+                return before && after;
+              });
+          // A pixel is one wide, so its middle is half a point further.
+          return Offset((inside.first + inside.last + 1) / 2, size.height / 2);
+        })
+        .then((hole) => hole!);
 
 void main() {
   Widget wrap(
@@ -69,7 +107,7 @@ void main() {
       ),
     );
     final ltrPainter = ltrPaint.painter! as TagPainter;
-    final ltrHole = ltrPainter.holeCenterFor(sampleSize);
+    final ltrHole = await _holeOf(tester, ltrPainter, sampleSize);
     final ltrPadding = tester.widget<Padding>(
       find
           .descendant(of: find.byType(Tag), matching: find.byType(Padding))
@@ -93,7 +131,7 @@ void main() {
       ),
     );
     final rtlPainter = rtlPaint.painter! as TagPainter;
-    final rtlHole = rtlPainter.holeCenterFor(sampleSize);
+    final rtlHole = await _holeOf(tester, rtlPainter, sampleSize);
     final rtlPadding = tester.widget<Padding>(
       find
           .descendant(of: find.byType(Tag), matching: find.byType(Padding))

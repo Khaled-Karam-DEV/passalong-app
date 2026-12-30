@@ -26,6 +26,7 @@ import 'package:passalong/parts/choice_box.dart';
 import 'package:passalong/parts/item_gallery.dart';
 import 'package:passalong/parts/look.dart';
 import 'package:passalong/parts/my_item_row.dart';
+import 'package:passalong/parts/small.dart';
 import 'package:passalong/parts/stamp.dart';
 import 'package:passalong/parts/status_rows.dart';
 
@@ -36,6 +37,65 @@ import 'visit.dart';
 import 'walk.dart' show Walk, chair;
 
 const Locale _arabic = Locale('ar');
+
+/// How much of the icon its number hides.
+Future<double> _hidden(
+  WidgetTester tester,
+  double letters,
+  TextDirection direction,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: lightTheme(),
+      home: Directionality(
+        textDirection: direction,
+        child: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(letters)),
+          child: const Center(
+            child: CountIcon(icon: Icons.person, count: 3, spoken: '3 new'),
+          ),
+        ),
+      ),
+    ),
+  );
+  final icon = tester.getRect(find.byIcon(Icons.person));
+  final number = tester.getRect(
+    find.ancestor(of: find.text('3'), matching: find.byType(Container)).first,
+  );
+  final both = icon.intersect(number);
+  expect(both.width, greaterThan(0), reason: 'it sits on a corner');
+  return both.width * both.height / (icon.width * icon.height);
+}
+
+/// The bar below with its four places, each with [count] on it.
+Widget _fourPlaces(int count, double letters, TextDirection direction) =>
+    MaterialApp(
+      theme: lightTheme(),
+      home: Builder(
+        builder: (context) => Directionality(
+          textDirection: direction,
+          child: MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(letters)),
+            child: Row(
+              children: <Widget>[
+                for (var i = 0; i < 4; i++)
+                  Expanded(
+                    child: Center(
+                      child: CountIcon(
+                        key: ValueKey<int>(i),
+                        icon: Icons.person,
+                        count: count,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
 
 Future<Deals> _deals(WidgetTester tester, FakeServer server) async {
   useTallWindow(tester);
@@ -125,6 +185,106 @@ http.Response _things(List<(String, String)> all) => jsonOk(<String, Object?>{
 });
 
 void main() {
+  for (final language in const <String>['en', 'ar']) {
+    testWidgets('large numbers stay inside the bar below ($language)', (
+      tester,
+    ) async {
+      final visit = await Visit.begin(
+        tester,
+        language: language,
+        size: const Size(320, 640),
+        letters: 2,
+      );
+      final walk = Walk(visit)
+        ..talk()
+        ..order(chair, 'done');
+      expect(walk.unread('seller'), greaterThan(0));
+      await visit.say(visit.texts.demoOpen);
+      await visit.scrollTo(find.textContaining('Nadia'));
+      final icons = find.byWidgetPredicate(
+        (one) => one is CountIcon && one.count > 0,
+      );
+      expect(icons, findsWidgets);
+      final bar = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(CountIcon).first,
+              matching: find.byType(Row),
+            )
+            .first,
+      );
+      for (final icon in icons.evaluate()) {
+        final number = tester.getRect(
+          find
+              .ancestor(
+                of: find.descendant(
+                  of: find.byWidget(icon.widget),
+                  matching: find.byType(Text),
+                ),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        expect(bar.contains(number.topLeft), isTrue);
+        expect(bar.contains(number.bottomRight), isTrue);
+      }
+      await visit.end();
+    });
+  }
+  for (final direction in TextDirection.values) {
+    testWidgets('a number hides no more of its icon with large letters '
+        '(${direction.name})', (tester) async {
+      final normal = await _hidden(tester, 1, direction);
+      for (final letters in const <double>[1.3, 2, 3.2]) {
+        expect(
+          await _hidden(tester, letters, direction),
+          lessThan(normal),
+          reason: 'letters $letters times as large',
+        );
+      }
+    });
+  }
+
+  for (final direction in TextDirection.values) {
+    for (final width in const <double>[320, 360]) {
+      testWidgets('a number of two or three digits is not cut at the edge '
+          '(${direction.name}, $width wide)', (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 640);
+        addTearDown(tester.view.reset);
+        var normal = 0.0;
+        for (final letters in const <double>[1, 1.3, 2, 3.2]) {
+          for (final count in const <int>[3, 12, 88, 120]) {
+            await tester.pumpWidget(_fourPlaces(count, letters, direction));
+            for (final place in find.byType(CountIcon).evaluate()) {
+              final words = find.descendant(
+                of: find.byWidget(place.widget),
+                matching: find.byType(Text),
+              );
+              final number = tester.getRect(
+                find
+                    .ancestor(of: words, matching: find.byType(Container))
+                    .first,
+              );
+              final reason = '$count, letters $letters times as large';
+              expect(number.left, greaterThanOrEqualTo(0), reason: reason);
+              expect(number.right, lessThanOrEqualTo(width), reason: reason);
+              // And it is not made smaller than for anybody else.
+              final text = tester.getRect(words);
+              if (letters == 1) {
+                normal = text.height;
+              }
+              expect(text.height, greaterThanOrEqualTo(normal), reason: reason);
+              expect(number.contains(text.centerLeft), isTrue, reason: reason);
+              expect(number.right, greaterThan(text.right), reason: reason);
+            }
+          }
+        }
+      });
+    }
+  }
+
   testWidgets('the news say that the thing was sent, not refused', (
     tester,
   ) async {

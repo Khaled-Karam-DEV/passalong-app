@@ -52,12 +52,6 @@ class TagPainter extends CustomPainter {
   double get _ringStroke => tagSize == TagSize.large ? 3.0 : 2.0;
   double get _stringStroke => tagSize == TagSize.large ? 2.0 : 1.5;
 
-  Offset holeCenterFor(Size size) {
-    final leftX = _stringLead + _holeOffset;
-    final x = textDirection == TextDirection.rtl ? size.width - leftX : leftX;
-    return Offset(x, size.height / 2);
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= _stringLead + 4 || size.height <= 4) {

@@ -24,6 +24,15 @@ class FullDisk extends MemoryJournal {
       : await super.begin(head);
 }
 
+/// A disk that cannot be read this one time.
+class DeafDisk extends MemoryJournal {
+  bool deaf = false;
+
+  @override
+  Future<List<String>> read() async =>
+      deaf ? throw StateError('Cannot be read') : await super.read();
+}
+
 /// A disk that takes its time.
 class SlowDisk extends MemoryJournal {
   Completer<void>? wait;
@@ -66,16 +75,6 @@ void main() {
     expect(again.answer(signIn('my secret wort')).status, 401);
   });
 
-  test('a half written last line is left out, the rest stays', () async {
-    final journal = MemoryJournal();
-    final shop = await openShop(journal: journal);
-    shop.answer(join('my secret word'));
-    await shop.written;
-    journal.lines.add('{"at":17000');
-    final again = await openShop(journal: journal);
-    expect(again.answer(signIn('my secret word')).status, 201);
-  });
-
   test('a journal of another version or other data begins again', () async {
     for (final change in [
       {'version': 0},
@@ -88,6 +87,7 @@ void main() {
       final head = jsonDecode(journal.lines.first) as Map<String, Object?>;
       journal.lines[0] = jsonEncode({...head, ...change});
       final again = await openShop(journal: journal);
+      expect(again.wasDamaged, isFalse, reason: 'old is not damaged');
       expect(again.answer(signIn('my secret word')).status, 401);
       await again.written;
       expect(journal.lines, hasLength(2));
@@ -100,7 +100,42 @@ void main() {
     expect(shop.answer(const Call('GET', '/api/items')).status, 200);
   });
 
-  test('a line of the wrong shape is left out, the rest stays', () async {
+  test('a damaged first line is damage too, and a new shop is not', () async {
+    final fresh = await openShop(journal: MemoryJournal());
+    expect(fresh.wasDamaged, isFalse);
+    for (final change in [
+      {'version': null},
+      {'version': '1'},
+      {'data': null},
+      {'seed': null},
+      {'at': null},
+      {'at': 9999999999999999},
+    ]) {
+      final journal = MemoryJournal();
+      await openShop(journal: journal);
+      final head = jsonDecode(journal.lines.first) as Map<String, Object?>;
+      journal.lines[0] = jsonEncode({...head, ...change});
+      final again = await openShop(journal: journal);
+      expect(again.goesOn, isFalse, reason: '$change');
+      expect(again.wasDamaged, isTrue, reason: '$change');
+    }
+  });
+
+  test('a journal that cannot be read is not a new shop in silence', () async {
+    final disk = DeafDisk();
+    await openShop(journal: disk);
+    disk.deaf = true;
+    final again = await openShop(journal: disk);
+    expect(again.goesOn, isFalse);
+    expect(again.wasDamaged, isTrue);
+    expect(again.answer(const Call('GET', '/api/items')).status, 200);
+    disk.deaf = false;
+    final third = await openShop(journal: disk);
+    expect(third.goesOn, isTrue);
+    expect(third.wasDamaged, isFalse);
+  });
+
+  test('a damaged line begins the shop again, and it says so', () async {
     const strange = [
       '[]',
       '5',
@@ -118,13 +153,50 @@ void main() {
       final desk = await Desk.open(journal: journal, clock: clock);
       await desk.shop.written;
       journal.lines.add(line);
-      final sale = desk.paidOrder();
+      desk.paidOrder();
       await desk.shop.written;
       final again = await openShop(journal: journal, clock: clock);
-      expect(again.goesOn, isTrue, reason: line);
-      expect(again.ledger.balances, desk.shop.ledger.balances, reason: line);
-      expect(again.ledger.balance(Ledger.hold(sale.id)), greaterThan(0));
+      expect(again.goesOn, isFalse, reason: line);
+      expect(again.wasDamaged, isTrue, reason: line);
+      await again.written;
+      expect(journal.lines, hasLength(1), reason: line);
+      final third = await openShop(journal: journal, clock: clock);
+      expect(third.goesOn, isTrue, reason: line);
+      expect(third.wasDamaged, isFalse, reason: line);
     }
+  });
+
+  test('no single damaged line can make the books wrong in silence', () async {
+    final whole = MemoryJournal();
+    final clock = TestClock();
+    final desk = await Desk.open(journal: whole, clock: clock);
+    final sale = desk.paidOrder();
+    await desk.shop.written;
+    expect(whole.lines.length, greaterThan(3));
+    for (var i = 0; i < whole.lines.length; i++) {
+      final line = whole.lines[i];
+      final hurt = MemoryJournal()..lines.addAll(whole.lines);
+      hurt.lines[i] = line.substring(0, line.length ~/ 2);
+      final again = await openShop(journal: hurt, clock: clock);
+      expect(again.wasDamaged, isTrue, reason: 'line $i');
+      expect(again.goesOn, isFalse, reason: 'line $i');
+    }
+    final again = await openShop(journal: whole, clock: clock);
+    expect(again.wasDamaged, isFalse);
+    expect(again.ledger.balances, desk.shop.ledger.balances);
+    expect(again.ledger.balance(Ledger.hold(sale.id)), greaterThan(0));
+  });
+
+  test('begun again by hand, nothing is said about damage any more', () async {
+    final journal = MemoryJournal();
+    final shop = await openShop(journal: journal);
+    shop.answer(join('my secret word'));
+    await shop.written;
+    journal.lines.add('{"at":17000');
+    final again = await openShop(journal: journal);
+    expect(again.wasDamaged, isTrue);
+    await again.beginAgain('next');
+    expect(again.wasDamaged, isFalse);
   });
 
   test('a full disk does not stop the shop', () async {
