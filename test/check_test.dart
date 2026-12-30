@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/check.dart';
 
+/// Before the name of a file that GitHub gives as it is.
+const String _ownFile =
+    'https://github.com/Khaled-Karam-DEV/passalong-app/raw/main/';
+
 void main() {
   test('a secret in a file is found, and never said aloud', () {
     // Put together here, or this file would be found too.
@@ -133,10 +137,12 @@ void main() {
     final links = RegExp(r'\]\(([^)#]+)\)')
         .allMatches(text)
         .followedBy(RegExp('(?:src|href)="([^"]+)"').allMatches(text))
-        .map((one) => one[1]!)
+        .map((one) => one[1]!.replaceFirst(_ownFile, ''))
         .where((one) => !one.startsWith('http'))
         .toSet();
-    expect(links, isNotEmpty);
+    // GitHub does not show a file as large as the film. It only gives it.
+    expect(text, contains('(${_ownFile}media/passalong.mp4)'));
+    expect(links, contains('media/passalong.mp4'));
     for (final link in links) {
       expect(files, contains(link));
     }

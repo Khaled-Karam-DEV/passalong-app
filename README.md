@@ -2,9 +2,11 @@
 
 A second-hand market between people, as one Flutter app with the whole shop inside.
 
-[![The film: a chair is bought, handed over and passed along, and its tag gets one more stamp](media/preview.webp)](media/passalong.mp4)
+[![The film: a chair is bought, handed over and passed along, and its tag gets one more stamp](media/preview.webp)](https://github.com/Khaled-Karam-DEV/passalong-app/raw/main/media/passalong.mp4)
 
-*Press it to open the whole film: 31 seconds with sound, 6 MB. Two phones need a real server. In the demo you play both sides on one phone.*
+*Press it to download the whole film: 31 seconds with sound, 6 MB. Two phones need a real server. In the demo you play both sides on one phone.*
+
+**[Try the demo in your browser](https://passalong-market.vercel.app)**, with no account. What you do there stays until you reload the page.
 
 ![Passalong: used things keep every owner's name. A price tag with four stamps in front of a phone](media/cover.png)
 
