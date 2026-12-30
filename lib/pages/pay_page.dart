@@ -178,7 +178,7 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
                   texts.payAddressHeading,
                   style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: aboveField(context)),
                 _field('name', texts.payName, 100, AutofillHints.name),
                 _field(
                   'street',

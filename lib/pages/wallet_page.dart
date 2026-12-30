@@ -161,7 +161,7 @@ class _WalletPageState extends State<WalletPage> with Acting<WalletPage> {
         const SizedBox(height: 24),
         Text(texts.walletPayoutHeading, style: theme.textTheme.titleMedium),
         Text(texts.walletPayoutDemo, style: quiet),
-        const SizedBox(height: 12),
+        SizedBox(height: aboveField(context)),
         TextField(
           controller: _amount,
           scrollPadding: aboveKeyboard,

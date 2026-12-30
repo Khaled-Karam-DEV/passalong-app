@@ -121,7 +121,7 @@ class _SettingsSectionState extends State<SettingsSection> {
       children: <Widget>[
         Text(texts.settingsHeading, style: theme.textTheme.titleLarge),
         if (member != null) ...<Widget>[
-          const SizedBox(height: 12),
+          SizedBox(height: aboveField(context)),
           TextField(
             controller: _name,
             decoration: InputDecoration(

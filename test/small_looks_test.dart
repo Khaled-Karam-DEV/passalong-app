@@ -19,6 +19,7 @@ import 'package:passalong/pages/reason_page.dart';
 import 'package:passalong/pages/search_page.dart';
 import 'package:passalong/pages/sign_in_page.dart';
 import 'package:passalong/pages/talk_page.dart';
+import 'package:passalong/pages/wallet_page.dart';
 import 'package:passalong/parts/category_details_fields.dart';
 import 'package:passalong/parts/choice_box.dart';
 import 'package:passalong/parts/item_gallery.dart';
@@ -470,6 +471,13 @@ void main() {
         }
       }
 
+      void under(String heading, String label) => expect(
+        tester.getRect(find.text(label)).top -
+            tester.getRect(find.text(heading).last).bottom,
+        greaterThanOrEqualTo(8),
+        reason: '$label under $heading',
+      );
+
       await visit.say(texts.navMine);
       await visit.say(texts.join);
       final joining = <String>[
@@ -487,6 +495,7 @@ void main() {
       await visit.be('Omar');
       await visit.say(texts.navMine);
       await look(<String>[texts.fieldName, texts.fieldTown]);
+      under(texts.settingsHeading, texts.fieldName);
 
       await visit.say(texts.navLookAround);
       await visit.openThing('Round rattan mirror');
@@ -501,9 +510,28 @@ void main() {
         texts.payPostcode,
         texts.payCountry,
       ]);
+      under(texts.payAddressHeading, texts.payName);
       await visit.end();
     });
   }
+
+  testWidgets('nor in the wallet', (tester) async {
+    final deals = await _deals(tester, FakeServer());
+    await tester.pumpWidget(app(deals, WalletPage(deals: deals)));
+    await tester.pumpAndSettle();
+    final amount = find.byType(TextField);
+    await tester.enterText(amount, '5');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('How much')).top -
+          tester
+              .getRect(
+                find.text('Demo. It is written down, but no money moves'),
+              )
+              .bottom,
+      greaterThanOrEqualTo(8),
+    );
+  });
 
   testWidgets('the offline box does not touch the photo', (tester) async {
     final server = FakeServer();
