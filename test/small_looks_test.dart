@@ -16,6 +16,7 @@ import 'package:passalong/pages/news_page.dart';
 import 'package:passalong/pages/order_page.dart';
 import 'package:passalong/pages/put_up_page.dart';
 import 'package:passalong/pages/reason_page.dart';
+import 'package:passalong/pages/saved_page.dart';
 import 'package:passalong/pages/search_page.dart';
 import 'package:passalong/pages/sign_in_page.dart';
 import 'package:passalong/pages/talk_page.dart';
@@ -25,12 +26,14 @@ import 'package:passalong/parts/choice_box.dart';
 import 'package:passalong/parts/item_gallery.dart';
 import 'package:passalong/parts/look.dart';
 import 'package:passalong/parts/my_item_row.dart';
+import 'package:passalong/parts/stamp.dart';
 import 'package:passalong/parts/status_rows.dart';
 
 import 'deal_fixtures.dart';
 import 'deal_pages_test.dart' show app, press, useTallWindow;
 import 'test_fixtures.dart';
 import 'visit.dart';
+import 'walk.dart' show Walk, chair;
 
 const Locale _arabic = Locale('ar');
 
@@ -573,15 +576,46 @@ void main() {
     await visit.end();
   });
 
-  testWidgets('a sold thing has no "Save"', (tester) async {
-    for (final (state, buttons) in const <(String, int)>[
-      ('live', 1),
-      ('reserved', 1),
-      ('sold', 0),
+  for (final language in const <String>['en', 'ar']) {
+    testWidgets('a saved thing that is sold says so, and can go ($language)', (
+      tester,
+    ) async {
+      final visit = await Visit.begin(tester, language: language);
+      final texts = visit.texts;
+      final walk = Walk(visit);
+      walk.saves('buyer', walk.thingCalled(chair));
+      walk.saves('buyer', walk.thingCalled(thing));
+      walk.order(chair, 'done');
+      await visit.be('Omar');
+      await visit.say(texts.navMine);
+      await visit.say(texts.savedTitle);
+      final sold = find.descendant(
+        of: find.byType(SavedPage),
+        matching: find.byType(WordStamp),
+      );
+      // Only the chair is sold, the mirror is not.
+      expect(find.text(thing), findsOneWidget);
+      expect(tester.widget<WordStamp>(sold).text, texts.stateSold);
+      await visit.press(find.text(chair));
+      expect(find.text(texts.savedHelp), findsNothing);
+      await visit.say(texts.savedSave);
+      await visit.back();
+      expect(find.text(chair), findsNothing);
+      expect(find.text(thing), findsOneWidget);
+      await visit.end();
+    });
+  }
+
+  testWidgets('a sold thing has "Save" only for who saved it', (tester) async {
+    for (final (state, saved, buttons) in const <(String, bool, int)>[
+      ('live', false, 1),
+      ('reserved', false, 1),
+      ('sold', false, 0),
+      ('sold', true, 1),
     ]) {
       final server = FakeServer();
       server.answers['GET /api/items/$itemId'] = (_) => jsonOk(
-        <String, Object?>{...sampleItemMap(state: state), 'saved': false},
+        <String, Object?>{...sampleItemMap(state: state), 'saved': saved},
       );
       final deals = await _deals(tester, server);
       await tester.pumpWidget(

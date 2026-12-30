@@ -15,11 +15,15 @@ class SaveButton extends StatefulWidget {
     required this.shop,
     required this.itemId,
     required this.saved,
+    this.withNews = true,
   });
 
   final Shop shop;
   final String itemId;
   final bool saved;
+
+  /// The price of a sold thing never changes, so no news is promised.
+  final bool withNews;
 
   @override
   State<SaveButton> createState() => _SaveButtonState();
@@ -66,7 +70,7 @@ class _SaveButtonState extends State<SaveButton> with Acting<SaveButton> {
             label: Text(texts.savedSave),
           ),
         ),
-        if (_saved)
+        if (_saved && widget.withNews)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 4),
             child: Text(

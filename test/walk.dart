@@ -97,6 +97,9 @@ class Walk {
     throw StateError('Nothing is called $title');
   }
 
+  void saves(String person, String thing) =>
+      _does(person, 'PUT', '/api/items/$thing/saved');
+
   String talk() {
     final id = thingCalled('Round rattan mirror');
     final talk = _does('buyer', 'POST', '/api/items/$id/talk')['id']! as String;
@@ -221,6 +224,7 @@ class Walk {
     await on('demo', const DemoPage());
 
     final mirror = order('Round rattan mirror', 'new');
+    saves('buyer', thingCalled(chair));
     final chairOrder = order(chair, 'done');
     await session.demoSignIn(DemoPersonKind.buyer);
     await _tester.pumpAndSettle();
@@ -340,7 +344,8 @@ class Walk {
         await look('report a thing');
       },
     );
-    _does('buyer', 'PUT', '/api/items/$lamp/saved');
+    // The chair is there too, and it is sold.
+    saves('buyer', lamp);
     await on('saved', SavedPage(shop: shop, photoPicker: photos));
     await on(
       'search',

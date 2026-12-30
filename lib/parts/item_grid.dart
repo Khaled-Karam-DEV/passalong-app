@@ -2,9 +2,11 @@ import 'package:flutter/material.dart' hide Ink;
 
 import '../data/models.dart';
 import '../data/shop.dart';
+import '../l10n/made/texts.dart';
 import 'format.dart';
 import 'item_photo.dart';
 import 'look.dart';
+import 'stamp.dart';
 import 'tag.dart';
 import 'tokens.dart';
 
@@ -124,6 +126,17 @@ class ItemCardTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: <Widget>[
                     ItemPhoto(shop: shop, photo: item.photo, width: 320),
+                    if (item.state == ItemState.sold)
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: WordStamp(
+                            text: Texts.of(context).stateSold,
+                            isSold: true,
+                          ),
+                        ),
+                      ),
                     PositionedDirectional(
                       start: 6,
                       end: 6,
