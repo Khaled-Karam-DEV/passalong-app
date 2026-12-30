@@ -23,6 +23,17 @@ Future<void> _waitUntil(bool Function() done, {int maxTurns = 100}) async {
   expect(done(), isTrue);
 }
 
+/// Keeping who was here last takes time, and [meanwhile] things happen.
+class _SlowCache extends MemoryCache {
+  Future<void> Function()? meanwhile;
+
+  @override
+  Future<void> writeLastMemberId(String memberId) async {
+    await meanwhile?.call();
+    await super.writeLastMemberId(memberId);
+  }
+}
+
 void main() {
   test('401 anywhere ends the session once and asks to sign in once', () async {
     final store = MemoryTokenStore();
@@ -264,6 +275,51 @@ void main() {
       await cache.readWaiting(userA['id']! as String);
     },
   );
+
+  test('a waiting message never goes out as the next person', () async {
+    final server = FakeServer();
+    var person = sampleMeMap(id: messageId(1), name: 'Nadia');
+    server.answers['POST /api/sessions'] = (_) => jsonOk(<String, Object?>{
+      'token': 'tok-${person['name']}',
+      'member': person,
+    }, status: 201);
+    server.answers['GET /api/me'] = (_) => jsonOk(person);
+    final senders = <String?>[];
+    server.answers['POST /api/talks/$talkId/messages'] =
+        (http.Request request) {
+          senders.add(request.headers['Authorization']);
+          return jsonOk(messageJson(101, mine: true), status: 201);
+        };
+    final cache = _SlowCache();
+    final api = Api(baseUrl: 'http://example.test', client: server.client);
+    final session = Session(
+      api: api,
+      tokenStore: MemoryTokenStore(),
+      cache: cache,
+    );
+    final deals = Deals(
+      shop: Shop(api: api, session: session, cache: cache),
+    )..setInFront(false);
+    addTearDown(() => endDeals(deals));
+    await session.signIn(email: 'a@example.test', password: 'password1234');
+    server.offline = true;
+    deals.outbox.say(talkId, 'From Nadia');
+    await _waitUntil(
+      () => deals.outbox.forTalk(talkId).single.state == WaitingState.waits,
+    );
+    server.offline = false;
+
+    // The net is back in the moment in which Omar signs in.
+    person = sampleMeMap(id: messageId(2), name: 'Omar');
+    cache.meanwhile = () async {
+      expect(session.member?.name, 'Nadia');
+      await deals.outbox.deliver();
+    };
+    await session.signIn(email: 'b@example.test', password: 'password1234');
+    expect(session.member?.name, 'Omar');
+    expect(api.token, 'tok-Omar');
+    expect(senders, <String>['Bearer tok-Nadia']);
+  });
 
   test('opened without a net, the person is back when the net is', () async {
     final server = FakeServer()..offline = true;

@@ -271,13 +271,17 @@ class Session extends ChangeNotifier {
         // and whoever was signed in before must not come back instead.
         await _safeDeleteToken();
       }
-      _api.token = token;
     }
     if (previousId != null && previousId != auth.member.id && _cache != null) {
       unawaited(_cache.clearForMember(previousId, keepWaiting: true));
     }
     await _cache?.writeLastMemberId(auth.member.id);
     if (!_disposed) {
+      // Both in one step. In between, what one person wrote would go out under
+      // the name of the next.
+      if (token != null && token.isNotEmpty) {
+        _api.token = token;
+      }
       _member = auth.member;
       _lastMemberId = auth.member.id;
       _ready = true;
