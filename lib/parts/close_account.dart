@@ -62,7 +62,13 @@ class _CloseAccountState extends State<CloseAccount> with Acting<CloseAccount> {
         Text(texts.closeHeading, style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
         Text(
-          demo ? texts.closeDemo : texts.closeBody,
+          demo
+              ? texts.closeDemo
+              // The shop inside the app plays everything again from its file,
+              // so what was written once stays in there.
+              : widget.trusts.api.isInside
+              ? texts.closeBodyDemo
+              : texts.closeBody,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: Look.of(context).ink.ink2,
           ),

@@ -838,6 +838,7 @@
   "reportDone": "Thank you. Our staff looks at it",
   "closeHeading": "Close the account",
   "closeBody": "Your items go away. Your name, email and addresses are erased. What you wrote to others stays, without your name",
+  "closeBodyDemo": "Your items go away, and nobody here sees your name, email and addresses any more. This device forgets them when you start the demo again",
   "closeDemo": "This is a person of the demo without a password, so it cannot be closed",
   "closeStart": "Close it",
   "closePassword": "Your password",

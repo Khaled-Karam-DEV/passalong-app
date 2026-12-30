@@ -272,6 +272,7 @@ void main() {
       await press(tester, find.text('Close it for good').last);
     }
 
+    expect(find.textContaining('are erased'), findsOneWidget);
     await press(tester, find.text('Close it'));
     await tryWith('wrong one');
     expect(session.isSignedIn, isTrue);
