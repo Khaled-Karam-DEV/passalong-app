@@ -70,6 +70,7 @@ class Visit {
     MemoryJournal? journal,
     MemoryTokenStore? tokens,
     Duration? slow,
+    http.Client Function(http.Client shop)? through,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     tester.view
@@ -93,13 +94,12 @@ class Visit {
       App(
         key: UniqueKey(),
         choices: choices,
-        api: slow == null
+        api: slow == null && through == null
             ? demo.api
             : Api(
                 baseUrl: demo.api.baseUrl,
                 isInside: true,
-                client: _SlowLine(
-                  slow,
+                client: (through ?? (shop) => _SlowLine(slow!, shop))(
                   MarketClient(
                     demo.market,
                     loadPicture: (String name) async => Uint8List.sublistView(

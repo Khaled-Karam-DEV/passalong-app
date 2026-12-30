@@ -12,6 +12,11 @@ import 'tokens.dart';
 /// comes, both stay above it, not only the line one writes in.
 const EdgeInsets aboveKeyboard = EdgeInsets.fromLTRB(20, 20, 20, 160);
 
+/// The room above a field. Half of its label stands on the edge of the box and
+/// reaches up, the further the larger the letters are.
+double aboveField(BuildContext context) =>
+    12 + MediaQuery.textScalerOf(context).scale(8);
+
 /// A quiet surface with a hairline.
 class Sheet extends StatelessWidget {
   const Sheet({

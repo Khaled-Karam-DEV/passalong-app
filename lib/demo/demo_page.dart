@@ -9,7 +9,9 @@ import '../l10n/made/texts.dart';
 import '../parts/acting.dart';
 import '../parts/format.dart';
 import '../parts/look.dart';
+import '../parts/problems.dart';
 import '../parts/small.dart';
+import '../parts/status_rows.dart';
 import 'demo_scope.dart';
 
 /// What the demo is, whom to be, and how to begin it again.
@@ -23,6 +25,7 @@ class DemoPage extends StatefulWidget {
 class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
   late final DemoScope _scope = DemoScope.of(context)!;
   List<DemoPerson> _people = const <DemoPerson>[];
+  ApiProblem? _noPeople;
 
   @override
   void initState() {
@@ -31,6 +34,7 @@ class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
   }
 
   Future<void> _load() async {
+    setState(() => _noPeople = null);
     try {
       final all = await _scope.session.getDemoPeople();
       if (mounted) {
@@ -43,7 +47,7 @@ class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
       }
     } on ApiProblem catch (error) {
       if (mounted) {
-        setState(() => problem = error);
+        setState(() => _noPeople = error);
       }
     }
   }
@@ -126,6 +130,11 @@ class _DemoPageState extends State<DemoPage> with Acting<DemoPage> {
               ),
               const SizedBox(height: 8),
             ],
+            if (_noPeople case final ApiProblem noPeople)
+              RetryRow(
+                message: problemText(noPeople, texts),
+                onRetry: () => unawaited(_load()),
+              ),
             ProblemLine(problem: problem),
             const SizedBox(height: 16),
             Text(texts.demoStepsHeading, style: theme.textTheme.titleMedium),

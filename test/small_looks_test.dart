@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:passalong/data/choices.dart';
 import 'package:passalong/data/deals.dart';
 import 'package:passalong/data/models.dart';
+import 'package:passalong/demo/demo_page.dart';
 import 'package:passalong/l10n/made/texts.dart';
 import 'package:passalong/l10n/made/texts_ar.dart';
 import 'package:passalong/pages/item_page.dart';
@@ -19,12 +20,16 @@ import 'package:passalong/pages/search_page.dart';
 import 'package:passalong/pages/sign_in_page.dart';
 import 'package:passalong/pages/talk_page.dart';
 import 'package:passalong/parts/category_details_fields.dart';
+import 'package:passalong/parts/choice_box.dart';
+import 'package:passalong/parts/item_gallery.dart';
 import 'package:passalong/parts/look.dart';
+import 'package:passalong/parts/my_item_row.dart';
 import 'package:passalong/parts/status_rows.dart';
 
 import 'deal_fixtures.dart';
 import 'deal_pages_test.dart' show app, press, useTallWindow;
 import 'test_fixtures.dart';
+import 'visit.dart';
 
 const Locale _arabic = Locale('ar');
 
@@ -75,6 +80,45 @@ Future<void> _putUpEmpty(WidgetTester tester, http.Response refusal) async {
   await press(tester, find.widgetWithText(FilledButton, 'Put it up'));
   expect(server.askedFor('POST', '/api/items/$itemId/publish'), hasLength(1));
 }
+
+/// Refuses the list of people as long as it says so.
+class _NoPeople extends http.BaseClient {
+  _NoPeople(this._shop);
+
+  final http.Client _shop;
+  bool refuses = true;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      refuses && request.url.path == '/api/demo/people'
+      ? throw http.ClientException('No signal', request.url)
+      : _shop.send(request);
+}
+
+/// "Your things" with what [answer] says, which a test can change later.
+Future<Deals> _mine(
+  WidgetTester tester,
+  http.Response Function() answer,
+) async {
+  final server = FakeServer();
+  server.answers['GET /api/me/items'] = (_) => answer();
+  final deals = await _deals(tester, server);
+  await _openMine(tester, deals);
+  await tester.pumpAndSettle();
+  return deals;
+}
+
+http.Response _things(List<(String, String)> all) => jsonOk(<String, Object?>{
+  'items': <Object?>[
+    for (final (index, (title, state)) in all.indexed)
+      sampleItemMap(
+        id: messageId(index),
+        title: title,
+        state: state,
+        mine: true,
+      ),
+  ],
+});
 
 void main() {
   testWidgets('the news say that the thing was sent, not refused', (
@@ -308,6 +352,192 @@ void main() {
     expect(find.text('Live'), findsOneWidget);
     wait.complete(jsonOk(<String, Object?>{'items': <Object?>[]}));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('"Your things" says when it could not load again', (
+    tester,
+  ) async {
+    var answer = _things(const <(String, String)>[('Brass kettle', 'live')]);
+    final deals = await _mine(tester, () => answer);
+    expect(find.text('Try again'), findsNothing);
+
+    answer = jsonProblem(503, 'unavailable');
+    deals.shop.itemsMayHaveChanged();
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Brass kettle'), findsOneWidget);
+    expect(find.text('Live (1)'), findsOneWidget);
+
+    answer = _things(const <(String, String)>[('Blue kettle', 'live')]);
+    await press(tester, find.text('Try again'));
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Blue kettle'), findsOneWidget);
+  });
+
+  testWidgets('a hidden thing can be found among "Your things"', (
+    tester,
+  ) async {
+    var answer = _things(const <(String, String)>[
+      ('Brass kettle', 'live'),
+      ('Odd knife', 'hidden'),
+    ]);
+    final deals = await _mine(tester, () => answer);
+    expect(find.text('2 things'), findsOneWidget);
+    expect(find.text('Live (1)'), findsOneWidget);
+    await press(tester, find.text('Hidden (1)'));
+    expect(find.text('Odd knife'), findsOneWidget);
+    expect(find.text('Brass kettle'), findsNothing);
+
+    // It is not hidden any more, so its tab goes, and nobody stands in it.
+    answer = _things(const <(String, String)>[
+      ('Brass kettle', 'live'),
+      ('Odd knife', 'draft'),
+    ]);
+    deals.shop.itemsMayHaveChanged();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hidden'), findsNothing);
+    expect(find.text('Brass kettle'), findsOneWidget);
+  });
+
+  testWidgets('of 200 things only those in sight are built', (tester) async {
+    await _mine(
+      tester,
+      () => _things(<(String, String)>[
+        for (var i = 0; i < 200; i++) ('Kettle $i', 'live'),
+      ]),
+    );
+    expect(find.text('Live (200)'), findsOneWidget);
+    expect(
+      find.byType(MyItemRow, skipOffstage: false).evaluate().length,
+      inInclusiveRange(5, 40),
+    );
+  });
+
+  for (final letters in <double>[1, 2]) {
+    testWidgets('no label touches the box above it, letters x$letters', (
+      tester,
+    ) async {
+      final visit = await Visit.begin(
+        tester,
+        size: const Size(400, 3000),
+        letters: letters,
+      );
+      await visit.be('Nadia');
+      await visit.openThing('Mustard armchair, 1960s');
+      await visit.say(visit.texts.changeItem);
+      double bottomOf(Finder box) => tester.getRect(box.last).bottom;
+      Finder field(String label) => find.ancestor(
+        of: find.text(label),
+        matching: find.byType(InputDecorator),
+      );
+      for (final (label, above) in <(String, Finder)>[
+        ('Material', find.byType(ChoiceBox)),
+        ('Width in cm', field('Material')),
+        ('Price (USD)', field('Width in cm')),
+        ('Description', field('Postage (USD)')),
+      ]) {
+        expect(
+          tester.getRect(find.text(label)).top - bottomOf(above),
+          greaterThanOrEqualTo(8),
+          reason: label,
+        );
+      }
+      await visit.end();
+    });
+  }
+
+  testWidgets('the offline box does not touch the photo', (tester) async {
+    final server = FakeServer();
+    final deals = await _deals(tester, server);
+    await deals.shop.getItem(itemId);
+    server.offline = true;
+    await tester.pumpWidget(
+      app(
+        deals,
+        ItemPage(
+          itemId: itemId,
+          shop: deals.shop,
+          photoPicker: FakePhotoPicker(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(ItemGallery)).top -
+          tester.getRect(find.byType(OfflineBar)).bottom,
+      greaterThanOrEqualTo(12),
+    );
+  });
+
+  testWidgets('the demo page can ask again for its people', (tester) async {
+    late final _NoPeople line;
+    final visit = await Visit.begin(
+      tester,
+      through: (http.Client shop) => line = _NoPeople(shop),
+    );
+    await visit.say(visit.texts.demoOpen);
+    expect(find.textContaining('Omar'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+    line.refuses = false;
+    await visit.say('Try again');
+    expect(find.text('Try again'), findsNothing);
+    await visit.press(find.textContaining('Omar'));
+    expect(find.byType(DemoPage), findsNothing);
+    await visit.end();
+  });
+
+  testWidgets('a sold thing has no "Save"', (tester) async {
+    for (final (state, buttons) in const <(String, int)>[
+      ('live', 1),
+      ('reserved', 1),
+      ('sold', 0),
+    ]) {
+      final server = FakeServer();
+      server.answers['GET /api/items/$itemId'] = (_) => jsonOk(
+        <String, Object?>{...sampleItemMap(state: state), 'saved': false},
+      );
+      final deals = await _deals(tester, server);
+      await tester.pumpWidget(
+        app(
+          deals,
+          ItemPage(
+            key: UniqueKey(),
+            itemId: itemId,
+            shop: deals.shop,
+            photoPicker: FakePhotoPicker(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Brass kettle'), findsWidgets, reason: state);
+      expect(find.text('Save'), findsNWidgets(buttons), reason: state);
+    }
+  });
+
+  testWidgets('a loading error is said by itself', (tester) async {
+    final deals = await _deals(tester, FakeServer());
+    for (final row in <Widget>[
+      RetryRow(message: 'Something went wrong', onRetry: () {}),
+      OfflineBar(savedAt: DateTime.now(), onRetry: () {}),
+    ]) {
+      await tester.pumpWidget(app(deals, Scaffold(body: row)));
+      final words = find.descendant(
+        of: find.byWidget(row),
+        matching: find.byWidgetPredicate(
+          (Widget one) => one is Text && one.data != 'Try again',
+        ),
+      );
+      expect(
+        tester.getSemantics(words),
+        isSemantics(isLiveRegion: true, isButton: false),
+        reason: '$row',
+      );
+      expect(
+        tester.getSemantics(find.text('Try again')),
+        isSemantics(isLiveRegion: false, isButton: true),
+        reason: '$row',
+      );
+    }
   });
 
   testWidgets('a refused empty form does not say "Saved"', (tester) async {

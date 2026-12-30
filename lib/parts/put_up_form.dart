@@ -14,6 +14,7 @@ import 'own_direction.dart';
 import 'photo_strip.dart';
 import 'problems.dart';
 import 'put_up_widgets.dart';
+import 'small.dart';
 
 class PutUpForm extends StatefulWidget {
   const PutUpForm({
@@ -271,7 +272,7 @@ class _PutUpFormState extends State<PutUpForm> {
               },
             ),
           ),
-        const SizedBox(height: 16),
+        SizedBox(height: aboveField(context)),
         KeyedSubtree(
           key: widget.fieldKeys['price'],
           child: TextField(
@@ -284,7 +285,7 @@ class _PutUpFormState extends State<PutUpForm> {
             onChanged: (String v) => _onMoneyChanged(v, isPostage: false),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: aboveField(context)),
         KeyedSubtree(
           key: widget.fieldKeys['postage'],
           child: TextField(
@@ -300,7 +301,7 @@ class _PutUpFormState extends State<PutUpForm> {
             onChanged: (String v) => _onMoneyChanged(v, isPostage: true),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: aboveField(context)),
         KeyedSubtree(
           key: widget.fieldKeys['description'],
           child: OwnDirection(

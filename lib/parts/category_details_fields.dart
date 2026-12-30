@@ -6,6 +6,7 @@ import 'choice_box.dart';
 import 'look.dart';
 import 'tokens.dart';
 import 'problems.dart';
+import 'small.dart';
 
 class CategoryDetailsFields extends StatelessWidget {
   const CategoryDetailsFields({
@@ -35,7 +36,7 @@ class CategoryDetailsFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final detail in category.details) ...<Widget>[
-          const SizedBox(height: 12),
+          SizedBox(height: aboveField(context)),
           _buildDetailField(context, detail, texts, locale, theme, ink),
         ],
       ],

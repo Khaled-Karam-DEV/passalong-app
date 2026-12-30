@@ -315,7 +315,8 @@ class _ItemPageState extends State<ItemPage> {
 
   Widget? _saver(Item item) {
     final saved = item.saved;
-    return saved == null
+    // It is no longer for sale, and news about its price will not come.
+    return saved == null || item.state == ItemState.sold
         ? null
         : SaveButton(shop: widget.shop, itemId: item.id, saved: saved);
   }

@@ -193,9 +193,13 @@ class _MinePageState extends State<MinePage> {
       ]),
       builder: (BuildContext context, Widget? child) {
         final member = widget.session.member;
-        final filtered = _items
-            .where((Item i) => i.state == _selected)
-            .toList();
+        // Only the staff hides a thing. Most people never need this tab.
+        final tabs = <ItemState>[
+          ..._tabs,
+          if (_count(ItemState.hidden) > 0) ItemState.hidden,
+        ];
+        final selected = tabs.contains(_selected) ? _selected : ItemState.live;
+        final filtered = _items.where((Item i) => i.state == selected).toList();
 
         return RefreshIndicator(
           onRefresh: _loadItems,
@@ -267,23 +271,27 @@ class _MinePageState extends State<MinePage> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: <Widget>[
-                      for (final state in _tabs)
+                      for (final state in tabs)
                         TextTab(
                           label: _known
                               ? '${stateLabel(state, texts)} (${_count(state)})'
                               : stateLabel(state, texts),
-                          selected: _selected == state,
+                          selected: selected == state,
                           onTap: () => setState(() => _selected = state),
                         ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (_error != null && _items.isEmpty)
+                if (_error != null) ...<Widget>[
                   RetryRow(
                     message: problemText(_error!, texts),
                     onRetry: () => unawaited(_loadItems()),
-                  )
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_error != null && _items.isEmpty)
+                  const SizedBox.shrink()
                 else if (_loading && _items.isEmpty)
                   Text(texts.loading, style: theme.textTheme.bodyMedium)
                 else if (filtered.isEmpty)

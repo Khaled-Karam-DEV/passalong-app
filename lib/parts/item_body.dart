@@ -71,7 +71,7 @@ class ItemBody extends StatelessWidget {
         children: <Widget>[
           if (offlineSince != null)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
               child: OfflineBar(savedAt: offlineSince!, onRetry: onRefresh),
             ),
           ItemGallery(item: item, shop: shop),

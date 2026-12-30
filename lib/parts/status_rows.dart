@@ -34,9 +34,13 @@ class OfflineBar extends StatelessWidget {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          Text(
-            texts.offlineFrom(time),
-            style: Theme.of(context).textTheme.bodyMedium,
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              texts.offlineFrom(time),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
           if (onRetry != null)
             OutlinedButton(onPressed: onRetry, child: Text(texts.tryAgain)),
@@ -71,11 +75,15 @@ class RetryRow extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          Text(
-            message,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: ink.bad),
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              message,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: ink.bad),
+            ),
           ),
           OutlinedButton(onPressed: onRetry, child: Text(texts.tryAgain)),
         ],
