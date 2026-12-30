@@ -125,6 +125,16 @@ void main() {
     });
   });
 
+  test('the browser may fetch letters the app does not have, nothing more', () {
+    final host = File('vercel.json').readAsStringSync();
+    // Flutter asks this address for an emoji. Refused, it is an empty box.
+    expect(
+      RegExp('connect-src ([^;]+);').firstMatch(host)![1],
+      "'self' blob: https://fonts.gstatic.com",
+    );
+    expect('https://'.allMatches(host.split('"headers"').last), hasLength(1));
+  });
+
   test('every link of the read me is there, letter by letter', () {
     final listed =
         Process.runSync('git', <String>[
