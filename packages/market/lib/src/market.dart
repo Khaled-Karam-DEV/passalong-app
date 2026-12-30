@@ -151,18 +151,17 @@ class Market {
       return false;
     }
     for (final line in lines.skip(1)) {
-      final Json row;
       try {
-        row = jsonDecode(line) as Json;
-      } on FormatException {
-        // The app was closed in the middle of this line. It never counted.
-        continue;
+        final row = jsonDecode(line) as Json;
+        final at = row['at']! as int;
+        _handle(
+          Call.fromJson(row),
+          DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+        );
+      } on Object {
+        // The app was closed in the middle of this line and it never counted,
+        // or nobody can say what it means. The app must open all the same.
       }
-      final at = row['at']! as int;
-      _handle(
-        Call.fromJson(row),
-        DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
-      );
     }
     return true;
   }

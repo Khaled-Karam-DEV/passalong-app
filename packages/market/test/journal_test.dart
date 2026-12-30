@@ -100,6 +100,33 @@ void main() {
     expect(shop.answer(const Call('GET', '/api/items')).status, 200);
   });
 
+  test('a line of the wrong shape is left out, the rest stays', () async {
+    const strange = [
+      '[]',
+      '5',
+      'null',
+      '{}',
+      '{"at":"today","method":"POST","path":"/api/items"}',
+      '{"at":1777896000000,"method":7,"path":"/api/items"}',
+      '{"at":1777896000000,"method":"POST","path":"/api/items","token":[]}',
+      '{"at":9999999999999999,"method":"POST","path":"/api/items"}',
+      '{"at":1777896000000,"method":"POST","path":"/api/items","upload":"%"}',
+    ];
+    for (final line in strange) {
+      final journal = MemoryJournal();
+      final clock = TestClock();
+      final desk = await Desk.open(journal: journal, clock: clock);
+      await desk.shop.written;
+      journal.lines.add(line);
+      final sale = desk.paidOrder();
+      await desk.shop.written;
+      final again = await openShop(journal: journal, clock: clock);
+      expect(again.goesOn, isTrue, reason: line);
+      expect(again.ledger.balances, desk.shop.ledger.balances, reason: line);
+      expect(again.ledger.balance(Ledger.hold(sale.id)), greaterThan(0));
+    }
+  });
+
   test('a full disk does not stop the shop', () async {
     final shop = await openShop(journal: FullDisk((_) => true));
     expect(shop.saves, isFalse);
