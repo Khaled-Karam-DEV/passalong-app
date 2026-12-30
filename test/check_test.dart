@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,16 @@ void main() {
     }
     expect(isSecretFile('.env.example'), isFalse);
     expect(isSecretFile('lib/main.dart'), isFalse);
+  });
+
+  test('GitHub runs the versions we know: whole commits, never a tag', () {
+    final used = <String>[
+      for (final file in Directory('.github/workflows').listSync())
+        for (final line in (file as File).readAsLinesSync())
+          if (line.contains('uses:')) line.split('uses:').last.trim(),
+    ];
+    expect(used, isNotEmpty);
+    expect(used, everyElement(matches(r'^[\w./-]+@[0-9a-f]{40} # v[\d.]+$')));
   });
 
   test('green is not enough: every test has to be there', () {

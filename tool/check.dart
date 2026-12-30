@@ -5,12 +5,12 @@ import 'dart:io';
 
 Future<void> main() async {
   final watch = Stopwatch()..start();
+  // Exactly the versions of the lock files. After a change of pubspec.yaml, run
+  // `flutter pub get` once and look at what changed.
+  const get = <String>['pub', 'get', '--enforce-lockfile'];
   final ready =
-      await _run('packages', 'flutter', <String>['pub', 'get']) &&
-      await _run('packages of the shop', 'dart', <String>[
-        'pub',
-        'get',
-      ], _shop) &&
+      await _run('packages', 'flutter', get) &&
+      await _run('packages of the shop', 'dart', get, _shop) &&
       await _run('texts', 'flutter', <String>['gen-l10n']);
   if (!ready) {
     exit(1);
@@ -44,8 +44,8 @@ const String _shop = 'packages/market';
 
 /// A deleted test fails as loudly as a broken one. Raise these with new tests.
 /// Lower them only when a test is taken away on purpose.
-const int _leastAppTests = 285;
-const int _leastShopTests = 46;
+const int _leastAppTests = 298;
+const int _leastShopTests = 47;
 
 Future<bool> _all(List<Future<bool> Function()> steps) async {
   var good = true;
