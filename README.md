@@ -57,7 +57,7 @@ flutter build apk --release
 ## How it is tested
 
 - **Against the real server.** Passalong also exists as a full system with a Java server and PostgreSQL. A story of 168 requests was played there and the answers written down. The Dart shop has to give the same answers, line by line.
-- **By chance.** Six crowds do 1,500 random things each. The books must always add up to zero, and a refused request must change nothing.
+- **By chance.** Six crowds do 1,500 random things each, and four whole streets do 1,050 each, closed and opened in between. The books must always add up to zero, and a refused request must change nothing.
 - **As a visitor.** Whole sales in both languages, on a small screen with double letters, with the app closed and opened in between.
 
 ## What is not real
