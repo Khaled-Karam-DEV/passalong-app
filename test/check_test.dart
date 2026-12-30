@@ -67,6 +67,16 @@ void main() {
     expect(used, everyElement(matches(r'^[\w./-]+@[0-9a-f]{40} # v[\d.]+$')));
   });
 
+  test('GitHub looks at the lock file before anything can repair it', () {
+    // "dart run" gets the packages by itself, and writes another lock file
+    // when this one does not fit.
+    final steps = <String>[
+      for (final line in File('.github/workflows/check.yml').readAsLinesSync())
+        if (line.contains('run:')) line.split('run:').last.trim(),
+    ];
+    expect(steps.first, 'flutter pub get --enforce-lockfile');
+  });
+
   test('green is not enough: every test has to be there', () {
     const green = '00:01 +12: a test\n00:02 +13: All tests passed!\n';
     expect(testProblem(green, 13), isNull);
