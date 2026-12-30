@@ -312,6 +312,35 @@ void main() {
       expect(draft.item?.title, 'Brass kettle');
     });
 
+    test('the next thing begins without the text of the lost one', () async {
+      final sent = <Object?>[];
+      var lost = true;
+      final api = Api(
+        baseUrl: 'http://example.test',
+        token: 'tok-1',
+        client: MockClient((http.Request request) async {
+          sent.add((jsonDecode(request.body) as Map<String, Object?>)['title']);
+          return lost
+              ? throw http.ClientException('lost answer')
+              : jsonOk(sampleItemMap(state: 'draft', mine: true), status: 201);
+        }),
+      );
+      final (_, shop) = _makeShop(api);
+      final draft = DraftController(
+        shop: shop,
+        retryDelay: const Duration(hours: 1),
+      );
+      addTearDown(draft.dispose);
+      draft.updateDraft(const ItemDraft(title: 'Kettle'));
+      await draft.flushSave();
+      lost = false;
+      draft
+        ..resetForNewDraft()
+        ..updateDraft(const ItemDraft(title: 'Lamp'));
+      expect(await draft.flushSave(), isTrue);
+      expect(sent, <String>['Kettle', 'Lamp']);
+    });
+
     test('a refusal of the old text does not stop the new one', () async {
       final (made, draft) = await write(
         (body) => body['title'] == 'Kettle'

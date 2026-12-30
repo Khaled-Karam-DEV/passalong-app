@@ -446,6 +446,65 @@ void main() {
     });
   }
 
+  for (final letters in <double>[1, 2]) {
+    testWidgets('nor in the other forms, letters x$letters', (tester) async {
+      final visit = await Visit.begin(
+        tester,
+        size: const Size(400, 3000),
+        letters: letters,
+      );
+      final texts = visit.texts;
+      Finder field(String label) => find.ancestor(
+        of: find.text(label),
+        matching: find.byType(InputDecorator),
+      );
+      Future<void> look(List<String> labels) async {
+        await tester.pumpAndSettle();
+        for (var i = 1; i < labels.length; i++) {
+          expect(
+            tester.getRect(find.text(labels[i])).top -
+                tester.getRect(field(labels[i - 1]).last).bottom,
+            greaterThanOrEqualTo(8),
+            reason: labels[i],
+          );
+        }
+      }
+
+      await visit.say(texts.navMine);
+      await visit.say(texts.join);
+      final joining = <String>[
+        texts.fieldName,
+        texts.fieldTown,
+        texts.fieldEmail,
+        texts.fieldPassword,
+      ];
+      for (final label in joining) {
+        await tester.enterText(field(label), 'x');
+      }
+      await look(joining);
+      await visit.back();
+
+      await visit.be('Omar');
+      await visit.say(texts.navMine);
+      await look(<String>[texts.fieldName, texts.fieldTown]);
+
+      await visit.say(texts.navLookAround);
+      await visit.openThing('Round rattan mirror');
+      await visit.press(
+        find.textContaining(texts.buyBuy('#').split('#').first),
+      );
+      await visit.say(texts.payFill);
+      await look(<String>[
+        texts.payName,
+        texts.payStreet,
+        texts.payTown,
+        texts.payPostcode,
+        texts.payCountry,
+      ]);
+      await visit.end();
+    });
+  }
+
   testWidgets('the offline box does not touch the photo', (tester) async {
     final server = FakeServer();
     final deals = await _deals(tester, server);

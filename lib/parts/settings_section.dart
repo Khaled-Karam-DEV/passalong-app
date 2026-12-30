@@ -10,6 +10,7 @@ import '../data/session.dart';
 import '../l10n/made/texts.dart';
 import 'choice_box.dart';
 import 'look.dart';
+import 'small.dart';
 import 'problems.dart';
 
 class SettingsSection extends StatefulWidget {
@@ -128,7 +129,7 @@ class _SettingsSectionState extends State<SettingsSection> {
               errorText: fieldErrorText(fields['name'], texts),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: aboveField(context)),
           TextField(
             controller: _town,
             decoration: InputDecoration(

@@ -233,7 +233,7 @@ class _PayPageState extends State<PayPage> with Acting<PayPage> {
 
   Widget _field(String name, String label, int most, String hint) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      padding: EdgeInsetsDirectional.only(bottom: aboveField(context)),
       child: TextField(
         controller: _fields[name],
         maxLength: most,

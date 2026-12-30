@@ -212,7 +212,7 @@ class _SignInPageState extends State<SignInPage> {
                           errorText: fieldErrorText(fields['name'], texts),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: aboveField(context)),
                       TextField(
                         controller: _town,
                         textInputAction: TextInputAction.next,
@@ -224,7 +224,7 @@ class _SignInPageState extends State<SignInPage> {
                           errorText: fieldErrorText(fields['town'], texts),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: aboveField(context)),
                     ],
                     TextField(
                       controller: _email,
@@ -236,7 +236,7 @@ class _SignInPageState extends State<SignInPage> {
                         errorText: fieldErrorText(fields['email'], texts),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: aboveField(context)),
                     TextField(
                       controller: _password,
                       scrollPadding: aboveKeyboard,

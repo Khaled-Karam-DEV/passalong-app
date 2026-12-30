@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../l10n/made/texts.dart';
 import 'choice_box.dart';
 import 'format.dart';
+import 'small.dart';
 import 'problems.dart';
 
 class FilterSheet extends StatefulWidget {
@@ -258,7 +259,11 @@ class _FilterSheetState extends State<FilterSheet> {
     if (stack) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[fromField, const SizedBox(height: 12), toField],
+        children: <Widget>[
+          fromField,
+          SizedBox(height: aboveField(context)),
+          toField,
+        ],
       );
     }
     return Row(

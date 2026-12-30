@@ -229,7 +229,7 @@ class Walk {
       'pay',
       PayPage(deals: _deals, order: await _deals.order(mirror)),
       () async {
-        await press(find.byType(FilledButton).last);
+        await visit.scrollTo(find.byType(FilledButton));
         await look('pay, nothing written');
       },
     );
