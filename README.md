@@ -20,7 +20,7 @@ It is a demo: the people and things are invented, and no money moves.
 
 ## Try a sale
 
-Press **Try it** on top of the first page and go on as Omar or Nadia. In a talk or an order you can change sides with one press, so you play the buyer and the seller. **Let one day pass** shows what happens by itself: an unpaid order ends after 30 minutes, an order that nobody sends ends after 5 days and the money goes back, and 7 days after sending the seller is paid.
+Press **Try it** on top of the first page and go on as Omar or Nadia. In a talk or an order you can change sides with one press, so you play the buyer and the seller. Two phones hear of each other only with a real server: the demo is a shop of its own on each phone. **Let one day pass** shows what happens by itself: an unpaid order ends after 30 minutes, an order that nobody sends ends after 5 days and the money goes back, and 7 days after sending the seller is paid.
 
 On a phone everything you did is still there after you close the app. In a browser it stays until you reload the page.
 

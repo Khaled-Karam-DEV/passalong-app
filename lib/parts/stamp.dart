@@ -47,7 +47,13 @@ class OwnerStamp extends StatelessWidget {
           child: CustomPaint(
             painter: _DoubleRingPainter(color: color),
             child: Padding(
-              padding: const EdgeInsetsDirectional.all(8),
+              // The date is low in its line, so there is more room below.
+              padding: EdgeInsetsDirectional.fromSTEB(
+                _besideText,
+                _besideText - 1,
+                _besideText,
+                _besideText + 1,
+              ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
@@ -85,11 +91,22 @@ class OwnerStamp extends StatelessWidget {
     );
   }
 
+  /// Letters have corners and the ring is round. So the words get the square
+  /// that fits into the inner ring, and none stands on it.
+  double get _besideText =>
+      diameter / 2 - (diameter / 2 - _innerRing) * _squareInRing;
+
+  static const double _squareInRing = 0.72;
+
   static double _tiltFor(int index) {
     const angles = <double>[-0.09, 0.07, -0.05, 0.1];
     return angles[index % angles.length];
   }
 }
+
+/// How far the two rings are from the edge.
+const double _outerRing = 1.5;
+const double _innerRing = 5.5;
 
 class _DoubleRingPainter extends CustomPainter {
   const _DoubleRingPainter({required this.color});
@@ -99,8 +116,9 @@ class _DoubleRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerRadius = math.min(size.width, size.height) / 2 - 1.5;
-    final innerRadius = outerRadius - 4;
+    final radius = math.min(size.width, size.height) / 2;
+    final outerRadius = radius - _outerRing;
+    final innerRadius = radius - _innerRing;
 
     canvas.drawCircle(
       center,
