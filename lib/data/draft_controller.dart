@@ -25,7 +25,7 @@ class DraftController extends ChangeNotifier {
            ? const ItemDraft()
            : ItemDraft.fromItem(initialItem),
        _version = initialItem?.version ?? 0,
-       _createKey = BodyKey(shop.newIdempotencyKey) {
+       _createKeys = TryKeys(shop.newIdempotencyKey) {
     _photoQueue = PhotoQueue(
       shop: shop,
       onChanged: _notify,
@@ -41,7 +41,10 @@ class DraftController extends ChangeNotifier {
   final Duration retryDelay;
 
   late final PhotoQueue _photoQueue;
-  final BodyKey _createKey;
+  final TryKeys _createKeys;
+
+  /// The first text, as it was sent, while nobody knows if it arrived.
+  ItemDraft? _unsure;
   final TurnGate _gate = TurnGate();
   Item? _item;
   ItemDraft _draft;
@@ -150,8 +153,7 @@ class DraftController extends ChangeNotifier {
           if (_isStale(gen) || saved == null) return false;
           _item = saved;
           _version = saved.version;
-          _createKey.reset();
-          if (_editSeq == sentSeq) _status = SaveStatus.saved;
+          if (_editSeq == sentSeq && !_dirty) _status = SaveStatus.saved;
           _notify();
         } on ApiProblem catch (problem) {
           if (_isStale(gen)) return false;
@@ -172,11 +174,35 @@ class DraftController extends ChangeNotifier {
 
   Future<Item?> _sendDraft(int gen, ItemDraft snapshot) async {
     if (_isStale(gen)) return null;
-    if (_item == null) {
-      final key = _createKey.forBody(jsonEncode(snapshot.toCreateJson()));
-      return shop.createDraft(snapshot, idempotencyKey: key);
-    }
+    if (_item == null) return _create(gen, snapshot);
     return shop.changeItem(_item!.id, snapshot, version: _version);
+  }
+
+  /// After a lost answer the draft may be there already. So the same text is
+  /// asked for once more with the same key, and only then comes the new one:
+  /// another text with this key is refused, with another key it is a second
+  /// draft.
+  Future<Item?> _create(int gen, ItemDraft snapshot) async {
+    final sent = _unsure ?? snapshot;
+    final body = jsonEncode(sent.toCreateJson());
+    final isOld = body != jsonEncode(snapshot.toCreateJson());
+    try {
+      final made = await shop.createDraft(
+        sent,
+        idempotencyKey: _createKeys.keyFor(body),
+      );
+      if (_isStale(gen)) return null;
+      _createKeys.answered();
+      _unsure = null;
+      if (isOld) _dirty = true;
+      return made;
+    } on ApiProblem catch (problem) {
+      if (_isStale(gen)) return null;
+      _createKeys.answered(problem);
+      _unsure = isUnsure(problem) ? sent : null;
+      if (isOld && _unsure == null) return _create(gen, snapshot);
+      rethrow;
+    }
   }
 
   void _handleSaveProblem(ApiProblem problem) {
@@ -192,7 +218,6 @@ class DraftController extends ChangeNotifier {
     } else {
       _dirty = false;
       _fieldErrors = problem.fields;
-      _createKey.reset();
       _status = SaveStatus.failed;
     }
     _notify();
@@ -319,7 +344,8 @@ class DraftController extends ChangeNotifier {
     _item = null;
     _draft = const ItemDraft();
     _version = 0;
-    _createKey.reset();
+    _createKeys.answered();
+    _unsure = null;
     _status = SaveStatus.idle;
     _fieldErrors = const <String, String>{};
     _lastProblem = null;

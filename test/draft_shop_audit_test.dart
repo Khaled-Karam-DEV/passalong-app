@@ -171,7 +171,7 @@ void main() {
   );
 
   test(
-    'DraftController retries 0/429/5xx with same key+body, stops on 4xx, rotates key on change',
+    'DraftController retries 0/429/5xx with same key+body, stops on 4xx',
     () async {
       final keys = <String>[];
       final bodies = <String>[];
@@ -224,10 +224,14 @@ void main() {
       draft.updateDraft(const ItemDraft(title: 'Kettle', price: 20));
       await draft.flushSave();
       expect(draft.status, SaveStatus.failed);
-      expect(keys, hasLength(tries + 1));
+      // First the old text with its key, then the new one with its own.
+      expect(keys, hasLength(tries + 2));
+      expect(keys[tries], keys.first);
+      expect(bodies[tries], bodies.first);
       expect(keys.last, isNot(keys.first));
+      expect(bodies.last, isNot(bodies.first));
       await Future<void>.delayed(const Duration(milliseconds: 40));
-      expect(keys, hasLength(tries + 1));
+      expect(keys, hasLength(tries + 2));
 
       mode = 'ok';
       draft.updateDraft(const ItemDraft(title: 'Kettle', price: 4000));
@@ -236,6 +240,93 @@ void main() {
       expect(draft.status, SaveStatus.saved);
     },
   );
+
+  group('the answer was lost, and then the text changed', () {
+    /// A server that made the draft, but whose answers got lost at first. Like
+    /// the real one, it refuses a key that comes again with another text.
+    Future<(List<Map<String, Object?>>, DraftController)> write(
+      http.Response? Function(Map<String, Object?> body)? refuses,
+    ) async {
+      final made = <String, (String, Map<String, Object?>)>{};
+      var lost = true;
+      final api = Api(
+        baseUrl: 'http://example.test',
+        token: 'tok-1',
+        client: MockClient((http.Request request) async {
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          if (request.method == 'PUT') {
+            final item = made.values.single.$2..addAll(body);
+            item['version'] = (item['version']! as int) + 1;
+            return jsonOk(item);
+          }
+          final key = request.headers['Idempotency-Key']!;
+          final before = made[key];
+          if (before != null && before.$1 != request.body) {
+            return jsonProblem(422, 'key_reused');
+          }
+          final refusal = refuses?.call(body);
+          if (refusal == null) {
+            made[key] ??= (
+              request.body,
+              <String, Object?>{
+                ...sampleItemMap(
+                  id: 'draft-${made.length + 1}',
+                  title: body['title']! as String,
+                  state: 'draft',
+                  mine: true,
+                  version: 1,
+                ),
+              },
+            );
+          }
+          if (lost) {
+            throw http.ClientException('lost answer');
+          }
+          return refusal ?? jsonOk(made[key]!.$2, status: 201);
+        }),
+      );
+      final (_, shop) = _makeShop(api);
+      final draft = DraftController(
+        shop: shop,
+        retryDelay: const Duration(hours: 1),
+      );
+      addTearDown(draft.dispose);
+      draft.updateDraft(const ItemDraft(title: 'Kettle', price: 10));
+      expect(await draft.flushSave(), isFalse);
+      expect(draft.status, SaveStatus.retrying);
+
+      lost = false;
+      draft.updateDraft(const ItemDraft(title: 'Brass kettle', price: 10));
+      expect(await draft.flushSave(), isTrue);
+      expect(draft.status, SaveStatus.saved);
+      return (
+        <Map<String, Object?>>[for (final one in made.values) one.$2],
+        draft,
+      );
+    }
+
+    test('there is one draft, with the new text', () async {
+      final (made, draft) = await write(null);
+      expect(made, hasLength(1));
+      expect(made.single['title'], 'Brass kettle');
+      expect(draft.item?.title, 'Brass kettle');
+    });
+
+    test('a refusal of the old text does not stop the new one', () async {
+      final (made, draft) = await write(
+        (body) => body['title'] == 'Kettle'
+            ? jsonProblem(
+                400,
+                'invalid',
+                fields: <String, String>{'title': 'x'},
+              )
+            : null,
+      );
+      expect(made, hasLength(1));
+      expect(draft.item?.title, 'Brass kettle');
+      expect(draft.fieldErrors, isEmpty);
+    });
+  });
 
   test(
     'DraftController serializes photo uploads and edits to avoid version_old',

@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'api.dart';
 
+/// Nobody knows if the thing happened that was asked for.
+bool isUnsure(ApiProblem problem) =>
+    problem.status < 400 || problem.status == 429 || problem.status >= 500;
+
 /// One key for one intention. When no answer came, nobody knows if it happened,
 /// so the next press of the same button must carry the same key.
 class TryKeys {
@@ -20,38 +24,10 @@ class TryKeys {
   }
 
   void answered([ApiProblem? problem]) {
-    final unsure =
-        problem != null &&
-        (problem.status < 400 ||
-            problem.status == 429 ||
-            problem.status >= 500);
-    if (!unsure) {
+    if (problem == null || !isUnsure(problem)) {
       _what = null;
       _key = null;
     }
-  }
-}
-
-/// Keeps the same key while the exact body stays unchanged, and rotates when
-/// the body changes or a non-retryable answer stops the attempt.
-class BodyKey {
-  BodyKey(this._make) : _key = _make();
-
-  final String Function() _make;
-  String _key;
-  String? _lastBody;
-
-  String forBody(String body) {
-    if (_lastBody != null && _lastBody != body) {
-      _key = _make();
-    }
-    _lastBody = body;
-    return _key;
-  }
-
-  void reset() {
-    _key = _make();
-    _lastBody = null;
   }
 }
 
