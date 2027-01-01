@@ -19,7 +19,6 @@ A second-hand market between people, as one Flutter app with the whole shop insi
 | **Runs on** | Android phones, and a browser to try it out |
 | **Languages** | English and Arabic, light and dark |
 | **Built with** | Dart and Flutter |
-| **Tested** | Against the answers of the real server, with random crowds, and as a visitor who buys and sells |
 
 It is a demo: the people and things are invented, and no money moves. It needs no server, no account and, on a phone, no internet.
 
@@ -74,15 +73,7 @@ flutter run --dart-define=PASSALONG_SERVER=https://your-server.example
 
 **The money.** Every move is written twice: what leaves one account arrives in another, and a move that does not add up to zero is refused. A balance is always the sum of these lines. Each request of a buyer or seller that moves money carries a key, so asking twice never pays twice.
 
-**The memory.** The demo keeps a list of what was done, not of how things are. When it opens it does everything again, in the same order and with the same clock, and comes out at the same shop. If that list is damaged, the demo begins again and says so.
-
-## How it is tested
-
-- **Against the real server.** Passalong also exists as a full system with a Java server and PostgreSQL. A story of 168 requests was played there and the answers written down. The Dart shop has to give the same answers, line by line.
-- **By chance.** Six crowds do 1,500 random things each, and four whole streets do 1,050 each, closed and opened in between. The books must always add up to zero, and a refused request must change nothing.
-- **As a visitor.** Whole sales in both languages, on a small screen with double letters, with the app closed and opened in between.
-
-GitHub runs every check and builds the web version and the Android app after each push.
+**The memory.** The demo keeps a list of what was done, not of how things are. When it opens it does everything again, in the same order and with the same clock, and comes out at the same shop.
 
 ## Good to know
 
@@ -91,7 +82,7 @@ GitHub runs every check and builds the web version and the Android app after eac
 - The people and things are invented, and their photos are generated.
 - The Java server is not in this repo.
 - An Android app you build from here is signed with a test key. Android does not install it over a copy with another key, so remove the older one first. What you did in the demo goes with it.
-- It was tested on an Android emulator and in Chrome. The browser demo was also tried on a phone, the installed app not yet. There is no iPhone version.
+- There is no iPhone version.
 
 ## Letters
 
