@@ -91,7 +91,7 @@ GitHub runs every check and builds the web version and the Android app after eac
 - The people and things are invented, and their photos are generated.
 - The Java server is not in this repo.
 - An Android app you build from here is signed with a test key. Android does not install it over a copy with another key, so remove the older one first. What you did in the demo goes with it.
-- It was tested on an Android emulator and in Chrome, not on real phones yet. There is no iPhone version.
+- It was tested on an Android emulator and in Chrome. The browser demo was also tried on a phone, the installed app not yet. There is no iPhone version.
 
 ## Letters
 
